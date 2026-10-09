@@ -104,7 +104,7 @@ export default function HomeScreen() {
       >
         <View style={styles.hero}>
           <Text style={styles.wordmark}>CADENCE</Text>
-          <Text style={styles.greeting}>{"Welcome,\nMr Sachintha."}</Text>
+          <Text style={styles.greeting}>{"Welcome back."}</Text>
           <Text style={styles.heroMeta}>
             {sessions.length} recordings saved locally
           </Text>

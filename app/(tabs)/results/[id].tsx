@@ -54,7 +54,7 @@ type ResultsState = {
 };
 
 const INDICATOR_DISCLAIMER =
-  "Indicators are derived from acoustic signal analysis. Speech activity and pause detection use amplitude-based voice activity detection. Prosody proxy is derived from Wav2Vec2 embedding dispersion and does not represent true pitch in Hz. Thresholds are calibrated on a single-teacher corpus and may vary across speakers and environments.";
+  "Indicators are derived from acoustic signal analysis. Amplitude-based detection cannot separate teacher from student voices or from other sound. The acoustic variability measure is derived from Wav2Vec2 embedding dispersion and is not pitch. Thresholds are illustrative and were set on a single-teacher corpus.";
 
 function formatPercent(value: number) {
   return `${Math.round(value * 100)}%`;
@@ -425,7 +425,7 @@ export default function ResultsScreen() {
                 <Text style={styles.bigMetric}>
                   {formatPercent(sessionIndicators.session_speech_ratio)}
                 </Text>
-                <Text style={styles.metricLabel}>Teacher talk time</Text>
+                <Text style={styles.metricLabel}>Detected speech activity</Text>
                 <View style={styles.horizontalBarTrack}>
                   <View
                     style={[
@@ -533,7 +533,9 @@ export default function ResultsScreen() {
             <>
               {pitchEmbeddingStd !== null ? (
                 <View style={styles.card}>
-                  <Text style={styles.sectionEyebrow}>Pitch Variation</Text>
+                  <Text style={styles.sectionEyebrow}>
+                    Acoustic variability (embedding dispersion)
+                  </Text>
                   <View style={styles.metricGrid}>
                     <View style={styles.metricBlock}>
                       <Text style={styles.metricValue}>
@@ -558,19 +560,17 @@ export default function ResultsScreen() {
                     {interpretProsody(pitchEmbeddingStd)}
                   </Text>
                   <Text style={styles.cardBody}>
-                    Derived from Wav2Vec2 embedding standard deviation. Higher
-                    values indicate more varied vocal delivery.
+                    Derived from Wav2Vec2 embedding standard deviation. This is
+                    not pitch.
                   </Text>
                 </View>
               ) : (
                 <View style={[styles.card, styles.disabledCard]}>
-                  <Text style={styles.sectionEyebrow}>Pitch Variation</Text>
-                  <Text style={styles.disabledTitle}>
-                    Coming in next update
+                  <Text style={styles.sectionEyebrow}>
+                    Acoustic variability (embedding dispersion)
                   </Text>
-                  <Text style={styles.cardBody}>
-                    Embedding-derived pitch variation is planned for the next
-                    indicator phase.
+                  <Text style={styles.disabledTitle}>
+                    Not available for this session
                   </Text>
                 </View>
               )}

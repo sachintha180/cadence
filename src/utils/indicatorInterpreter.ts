@@ -19,50 +19,50 @@ export type SessionSummaryInput = {
 
 export function interpretSpeechActivity(ratio: number) {
   if (ratio >= SPEECH_HIGH) {
-    return "Speech was detected for most of this session";
+    return "Detected speech activity was in the upper band for this corpus";
   }
 
   if (ratio >= SPEECH_MODERATE) {
-    return "Balanced mix of teacher speech and silence";
+    return "Detected speech activity was in the middle band for this corpus";
   }
 
-  return "High proportion of silence or student activity detected";
+  return "Detected speech activity was in the lower band for this corpus";
 }
 
 export function interpretEnergyConsistency(stdRms: number) {
   if (stdRms <= ENERGY_CONSISTENT) {
-    return "Very consistent vocal energy throughout";
+    return "Energy variation across chunks was in the lowest band for this corpus";
   }
 
   if (stdRms <= ENERGY_VARIABLE) {
-    return "Moderate variation in vocal energy";
+    return "Energy variation across chunks was in the middle band for this corpus";
   }
 
-  return "Notable variation in loudness across the session";
+  return "Energy variation across chunks was in the highest band for this corpus";
 }
 
 export function interpretPauseFrequency(meanPausesPerChunk: number) {
   if (meanPausesPerChunk < PAUSE_LOW) {
-    return "Few pauses detected - consider adding more deliberate pauses for student processing time";
+    return "Pause frequency was in the lower band for this corpus";
   }
 
   if (meanPausesPerChunk <= PAUSE_HIGH) {
-    return "Good pause frequency - supports student comprehension";
+    return "Pause frequency was in the middle band for this corpus";
   }
 
-  return "High pause frequency detected - may indicate hesitation or background noise interference";
+  return "Pause frequency was in the upper band for this corpus";
 }
 
 export function interpretProsody(embeddingStd: number) {
   if (embeddingStd < PROSODY_FLAT) {
-    return "Relatively flat vocal delivery - consider varying tone and emphasis to maintain engagement";
+    return "Acoustic variability was in the lower band for this corpus";
   }
 
   if (embeddingStd < PROSODY_VARIED) {
-    return "Moderate prosodic variation - reasonable vocal expressiveness detected";
+    return "Acoustic variability was in the middle band for this corpus";
   }
 
-  return "Good prosodic variation - vocal delivery appears expressive and varied";
+  return "Acoustic variability was in the upper band for this corpus";
 }
 
 export function generateSessionSummary({
@@ -73,33 +73,33 @@ export function generateSessionSummary({
 }: SessionSummaryInput) {
   const speech =
     speechRatio >= SPEECH_HIGH
-      ? "Active session"
+      ? "High speech activity"
       : speechRatio >= SPEECH_MODERATE
-        ? "Balanced session"
-        : "Quiet session";
+        ? "Middle speech activity"
+        : "Low speech activity";
 
   const energy =
     stdRms <= ENERGY_CONSISTENT
-      ? "with consistent energy"
+      ? "with low energy variation"
       : stdRms <= ENERGY_VARIABLE
-        ? "with moderate energy variation"
-        : "with variable energy";
+        ? "with middle energy variation"
+        : "with high energy variation";
 
   const pause =
     meanPausesPerChunk < PAUSE_LOW
-      ? "and minimal pauses"
+      ? "and low pause frequency"
       : meanPausesPerChunk <= PAUSE_HIGH
-        ? "and well-paced delivery"
-        : "and frequent pauses";
+        ? "and middle pause frequency"
+        : "and high pause frequency";
 
   const prosody =
     embeddingStd === null
       ? ""
       : embeddingStd < PROSODY_FLAT
-        ? " - vocal delivery was relatively flat"
+        ? ", low acoustic variability"
         : embeddingStd < PROSODY_VARIED
-          ? " - vocal delivery was moderately expressive"
-          : " - vocal delivery was expressive and varied";
+          ? ", middle acoustic variability"
+          : ", high acoustic variability";
 
   return `${speech} ${energy} ${pause}${prosody}.`;
 }

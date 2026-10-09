@@ -1,6 +1,6 @@
 # Cadence
 
-A React Native (Expo) app that helps teachers reflect on their classroom practice. It records audio, runs on-device ML analysis, and surfaces acoustic indicators - speaking pace, pause length, filler words, prosodic variation, turn-taking events, and teacher/student talk distribution - alongside AI-generated reflection prompts.
+A React Native (Expo) app that helps teachers reflect on their classroom practice. It records audio, runs on-device ML analysis, and surfaces four acoustic indicators: speech activity ratio, energy consistency, pauses, and acoustic variability (Wav2Vec2 embedding dispersion).
 
 All processing happens on-device. No audio leaves the phone.
 
@@ -115,8 +115,15 @@ cadence/
 ## Core Features
 
 - **Record** - four-phase flow: idle -> recording -> on-device processing -> results
-- **Indicators** - six acoustic measures with status (within / above / below range)
-- **Talk Distribution** - teacher / student / silence breakdown with a donut chart
+- **Indicators** - speech activity ratio, energy consistency, pauses, and acoustic variability, each with a descriptive threshold band
 - **History** - chronological list of all past sessions
 - **Import** - import audio files for analysis
-- **Reflection Prompts** - session-specific prompts to guide teacher self-review
+---
+
+## Release privacy configuration
+
+`app.config.js` extends `app.json`. When `CADENCE_RELEASE=1` is set, it adds `android.permission.INTERNET` to `android.blockedPermissions`. Release builds therefore ship without network permission. Development builds keep it because Metro needs it.
+
+```bash
+CADENCE_RELEASE=1 npx expo prebuild --clean
+```
