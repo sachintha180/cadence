@@ -1,0 +1,4 @@
+window_id,original_sample_id,lesson_type,wav,offset_in_window_s,length_s
+w04,sample_004,Theory,data/labels_audio/w04_240-360.wav,240,120
+w01,sample_001,Practical,data/labels_audio/w01_240-360.wav,240,120
+w07,sample_007,Theory,data/labels_audio/w07_240-360.wav,240,120

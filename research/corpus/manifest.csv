@@ -1,0 +1,31 @@
+window_id,origin,original_sample_id,source_object,lesson_index,lesson_date,lesson_type,source_duration_s,start_s,duration_s,seed
+w01,original,sample_001,26_20-09-2025_Practical_P.4 - Part 1 - Seasons Calculator + Functions & Procedures.mp4,26,2025-09-20,Practical,7373.525,633.6,609.6,20261009
+w02,original,sample_002,14_09-08-2025_Practical_P.3 - Part 2 - WHILE & FOR Loops.mp4,14,2025-08-09,Practical,7172.821,3915.0,669.6,20261009
+w03,original,sample_003,46_29-11-2025_Practical_P.6 - Part 1 - File Handling in Python.mp4,46,2025-11-29,Practical,7420.36,4762.8,768.6,20261009
+w04,original,sample_004,41_13-11-2025_Theory_15.2 - Part 2 - Boolean Simplification Exercises.mp4,41,2025-11-13,Theory,8345.88,3161.4,810.6,20261009
+w05,original,sample_005,39_06-11-2025_Theory_15.2 - Part 1 - Logic Gates & Boolean Algebra Laws.mp4,39,2025-11-06,Theory,7165.867,1789.2,735.0,20261009
+w06,original,sample_006,29_02-10-2025_Theory_14.1 - Part 2 - TCP-IP.mp4,29,2025-10-02,Theory,5694.96,3668.4,861.0,20261009
+w07,original,sample_007,25_18-09-2025_Theory_13.3 - Part 6 - Floating Point Errors.mp4,25,2025-09-18,Theory,6905.963,2644.8,648.0,20261009
+w08,original,sample_008,"84_20-03-2026_Theory_16.3 - Part 1 - Memory Management, Paged Memory & Memory Levels.mp4",84,2026-03-20,Theory,7537.56,1476.0,683.4,20261009
+w09,original,sample_009,22_06-09-2025_Practical_P.3 - Part 4 - Employee Salary Calculation (Cont.) + Average Mark Calculator.mp4,22,2025-09-06,Practical,7249.28,656.4,829.2,20261009
+w10,original,sample_010,69_31-01-2026_Practical_P.8 - Part 1 - Triangle Calculator Scenario.mp4,69,2026-01-31,Practical,6772.608,2175.0,714.0,20261009
+w11,new,,4_05-07-2025_Practical_P.2 - Part 1 - Conditionals and Built-in Functions.mp4,4,2025-07-05,Practical,6696.64,3355.16,795.27,20261009
+w12,new,,6_12-07-2025_Practical_P.2 - Part 2 - Smallest Number Calculator and Airport Distances.mp4,6,2025-07-12,Practical,1163.96,208.99,656.8,20261009
+w13,new,,8_19-07-2025_Practical_P.2 - Part 3 - Airport Distances (Cont.).mp4,8,2025-07-19,Practical,8002.091,715.04,724.79,20261009
+w14,new,,16_16-08-2025_Practical_P.3 - Part 3 - Christmas Tree Coding Problem.mp4,16,2025-08-16,Practical,7034.44,4332.02,684.61,20261009
+w15,new,,30_04-10-2025_Practical_P.4 - Part 3 - Username Cleanup Program.mp4,30,2025-10-04,Practical,7766.016,6245.76,823.51,20261009
+w16,new,,31_09-10-2025_Theory_15.1 - Part 1 - RISC & CISC Architecture.mp4,31,2025-10-09,Theory,7024.192,1200.49,735.2,20261009
+w17,new,,33_16-10-2025_Theory_15.1 - Part 2 - RISC Pipelining.mp4,33,2025-10-16,Theory,6025.963,5020.35,628.45,20261009
+w18,new,,34_18-10-2025_Practical_P.4 - Part 5 - Deadfish Parser + 1D Arrays.mp4,34,2025-10-18,Practical,6486.64,3029.82,608.88,20261009
+w19,new,,"44_22-11-2025_Theory_15.2 - Part 3 - XOR Gate Derivation, Truth Tables & Logic Circuits.mp4",44,2025-11-22,Theory,6990.808,1899.5,678.19,20261009
+w20,new,,60_08-01-2026_Theory_15.5 - Part 2 - Sequential Logic - JK Flip Flops (Cont.).mp4,60,2026-01-08,Theory,6512.56,2616.72,857.27,20261009
+w21,new,,61_10-01-2026_Practical_P.7 - Part 5 - Linked Lists - Python Implementation + Traversal & Search.mp4,61,2026-01-10,Practical,6649.109,2085.07,775.17,20261009
+w22,new,,63_17-01-2026_Practical_P.7 - Part 6 - Linked Lists - Deletion.mp4,63,2026-01-17,Practical,8448.128,725.06,716.78,20261009
+w23,new,,"70_02-02-2026_Theory_14.2 - Part 4 - Packet Switching, Circuit Switching & Routing [C68].mp4",70,2026-02-02,Theory,5834.76,435.65,641.72,20261009
+w24,new,,"74_14-02-2026_Practical_P.8 - Part 3 -  Arrays of Objects, Constructors & Destructors.mp4",74,2026-02-14,Practical,6953.173,2720.96,604.41,20261009
+w25,new,,81_07-03-2026_Practical_P.8 - Part 6 - Q1 S2022 P4 Discussion (Cont.).mp4,81,2026-03-07,Practical,5691.861,4316.78,750.59,20261009
+w26,new,,"87_27-03-2026_Theory_16.3 - Part 3 - Page Replacement Algorithms, Virtual Memory + PP Discussion.mp4",87,2026-03-27,Theory,9237.931,4027.78,716.2,20261009
+w27,new,,92_09-04-2026_Theory_16.4 - Part 1 - Context-Free Grammars - Syntax Diagrams & BNF.mp4,92,2026-04-09,Theory,7869.32,5748.34,854.35,20261009
+w28,new,,96_23-04-2026_Theory_18.2 - Part 2 - A-star Algorithm & Machine Learning.mp4,96,2026-04-23,Theory,9713.2,1764.38,879.38,20261009
+w29,new,,98_30-04-2026_Theory_17.1 - Part 1 - Encryption & Quantum Cryptography.mp4,98,2026-04-30,Theory,6988.416,2856.07,794.62,20261009
+w30,new,,102_16-05-2026_Theory_98.1 - Part 1 - Theory Revision.mp4,102,2026-05-16,Theory,12986.752,5658.04,862.19,20261009
