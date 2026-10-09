@@ -5,6 +5,7 @@ import { getRecordingSessionAsync } from "@/services/recordingDb";
 import { deleteIndicatorsForSession } from "@/src/db/indicatorRepository";
 import { indicatorExtractionCallback } from "@/src/ml/indicatorExtractor";
 import { runSessionInference } from "@/src/ml/inferenceEngine";
+import type { InferenceOptions } from "@/src/ml/inferenceEngine";
 import type { SessionInferenceResult } from "@/src/types/indicators";
 
 export type ProcessingStatus =
@@ -19,6 +20,7 @@ export type ProcessRecordingSessionOptions = {
   getModel: () => Promise<TFLiteModel>;
   onStatus?: (status: ProcessingStatus) => void;
   onInferenceProgress?: (chunkIndex: number, total: number) => void;
+  inferenceOptions?: InferenceOptions;
 };
 
 export async function processRecordingSessionAsync({
@@ -26,6 +28,7 @@ export async function processRecordingSessionAsync({
   getModel,
   onStatus,
   onInferenceProgress,
+  inferenceOptions,
 }: ProcessRecordingSessionOptions): Promise<SessionInferenceResult> {
   try {
     onStatus?.("loading_model");
@@ -52,6 +55,7 @@ export async function processRecordingSessionAsync({
       processedDurationMs,
       indicatorExtractionCallback,
       onInferenceProgress,
+      inferenceOptions,
     );
 
     onStatus?.("completed");

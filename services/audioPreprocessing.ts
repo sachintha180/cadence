@@ -13,6 +13,7 @@ import {
   updateAnalysisJobAsync,
 } from "@/services/analysisDb";
 import { logAnalysisEvent } from "@/services/analysisLog";
+import { evalLog, evalNow } from "@/src/eval/evalLog";
 import {
   getRecordingSessionAsync,
   updateRecordingSessionAsync,
@@ -130,11 +131,17 @@ export async function preprocessRecordingForInferenceAsync(
       errorMessage: null,
     });
 
+    const decodeStart = evalNow();
     const audioBuffer = await decodeAudioData(
       session.audioPath,
       WAV2VEC_SAMPLE_RATE,
     );
     const monoSamples = downmixToMono(audioBuffer);
+    evalLog("decode", {
+      ms: evalNow() - decodeStart,
+      sourceDurationMs: audioBuffer.duration * 1000,
+      sampleRate: audioBuffer.sampleRate,
+    });
     const decodedDurationMs = Math.round(
       (monoSamples.length / WAV2VEC_SAMPLE_RATE) * 1000,
     );
@@ -143,7 +150,12 @@ export async function preprocessRecordingForInferenceAsync(
       throw new Error("Recording must be at least 10 seconds.");
     }
 
+    const chunkingStart = evalNow();
     const chunks = chunkSamples(monoSamples);
+    evalLog("chunking", {
+      ms: evalNow() - chunkingStart,
+      chunks: chunks.length,
+    });
     const metadata: PreprocessedAudioMetadata = {
       path: null,
       sampleRate: WAV2VEC_SAMPLE_RATE,

@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 
+import { EVAL_ENABLED } from "@/src/eval/evalLog";
 import { loadModel, type TFLiteModel } from "@/src/ml/modelLoader";
 
 function logModelEvent(event: string, details?: Record<string, unknown>) {
@@ -72,6 +73,10 @@ export function ModelProvider({ children }: { children: React.ReactNode }) {
   }, [model]);
 
   useEffect(() => {
+    if (EVAL_ENABLED) {
+      return;
+    }
+
     let cancelled = false;
 
     async function load() {
