@@ -5,6 +5,7 @@ import {
   MIN_VALID_RECORDING_MS,
   RECORDINGS_DIR_NAME,
 } from "@/constants/recording";
+import { logImportEvent } from "@/services/importLog";
 import { logStorageEvent } from "@/services/storageLog";
 
 export type RecordingFileValidation = {
@@ -102,6 +103,20 @@ export async function copyImportedRecordingAsync(
   await ensureRecordingsDirectoryAsync();
   const toUri = getImportedRecordingPath(sessionId, extension);
   await FileSystem.copyAsync({ from: fromUri, to: toUri });
+
+  if (FileSystem.cacheDirectory && fromUri.startsWith(FileSystem.cacheDirectory)) {
+    try {
+      await FileSystem.deleteAsync(fromUri, { idempotent: true });
+    } catch (error) {
+      logImportEvent("cleanup_failed", {
+        sessionId,
+        details: {
+          message: error instanceof Error ? error.message : "Unknown error",
+        },
+      });
+    }
+  }
+
   logStorageEvent("import_recording_copied", {
     sessionId,
     details: { extension, destination: toUri },
