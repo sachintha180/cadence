@@ -1,0 +1,11 @@
+ro.product.manufacturer=samsung
+ro.product.model=SM-A065F
+ro.soc.manufacturer=Mediatek
+ro.soc.model=MT6769V/CZ
+ro.board.platform=mt6768
+ro.build.version.release=16
+ro.build.version.sdk=36
+MemTotal_kB=3720464
+cpu_cores=8
+airplane_mode_on=1
+cadence_version=1.0.0

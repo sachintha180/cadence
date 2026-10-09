@@ -1,0 +1,2 @@
+run,matched_chunks,max_abs_speech_ratio_diff,median_abs_speech_ratio_diff,pause_count_equal_frac,median_abs_embedding_std_diff,max_abs_embedding_std_diff,verdict
+parity_cpu1,61,5.551115123125783e-17,0.0,1.0,0.0003768184180474865,0.0018457138941684603,parity

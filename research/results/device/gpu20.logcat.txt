@@ -1,0 +1,4 @@
+--------- beginning of main
+         1791506476.561 25803 25863 I ReactNativeJS: Running "main"
+         1791506477.544 25803 25863 I ReactNativeJS: '[db]', '{"timestamp":"2026-10-09T00:41:17.544Z","event":"database_initialized"}'
+         1791506477.566 25803 25863 I ReactNativeJS: '[db]', '{"timestamp":"2026-10-09T00:41:17.565Z","event":"recording_session_created","sessionId":"c614cff3-2f83-49fe-9234-f011d4995a15","details":{"status":"ready","durationMs":0,"fileSizeBytes":null}}'
