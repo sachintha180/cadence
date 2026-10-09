@@ -1,10 +1,20 @@
-import { loadTensorflowModel } from "react-native-fast-tflite";
+import { Asset } from "expo-asset";
+import {
+  loadTensorflowModel,
+  type TensorflowModelDelegate,
+} from "react-native-fast-tflite";
 
-export async function loadModel() {
-  const model = await loadTensorflowModel(
+export async function loadModel(delegates: TensorflowModelDelegate[] = []) {
+  // Release builds resolve require() to a bare resource name that fast-tflite
+  // cannot open; expo-asset materialises it as a local file:// URI first.
+  const asset = Asset.fromModule(
     require("../../assets/models/encoder_wav2vec2_int8.tflite"),
-    [],
   );
+  await asset.downloadAsync();
+  if (!asset.localUri) {
+    throw new Error("Model asset has no local URI after download.");
+  }
+  const model = await loadTensorflowModel({ url: asset.localUri }, delegates);
 
   console.log(
     "[Cadence] TFLite inputs:",
