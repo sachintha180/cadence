@@ -2,6 +2,7 @@ import type {
   ChunkIndicators,
   SessionIndicators,
 } from "@/src/types/indicators";
+import { selectAggregateChunks } from "@/src/ml/aggregation";
 import { logDbEvent } from "@/services/dbLog";
 import { getRecordingDbAsync } from "@/services/recordingDb";
 
@@ -23,6 +24,7 @@ export type ChunkIndicatorRow = {
   chunk_speech_ratio: number;
   noise_floor: number | null;
   silence_threshold: number | null;
+  embedding_std: number | null;
 };
 
 export type SessionIndicatorRow = {
@@ -96,8 +98,9 @@ export async function saveChunkIndicators(
         silence_frame_count,
         chunk_speech_ratio,
         noise_floor,
-        silence_threshold
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        silence_threshold,
+        embedding_std
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       sessionId,
       chunk.chunkIndex,
       chunk.chunkStartMs,
@@ -113,8 +116,9 @@ export async function saveChunkIndicators(
       chunk.speechActivity.speechFrameCount,
       chunk.speechActivity.silenceFrameCount,
       chunk.speechActivity.chunkSpeechRatio,
-      null,
-      null,
+      chunk.diagnostics.noiseFloor,
+      chunk.diagnostics.silenceThreshold,
+      chunk.pitch?.embeddingStd ?? null,
     );
     logDbEvent("indicator_chunk_saved", {
       sessionId,
@@ -135,10 +139,9 @@ export async function saveSessionIndicators(
 ): Promise<void> {
   try {
     const db = await getRecordingDbAsync();
-    const chunkMeanRms = indicators.chunkIndicators.map(
-      (chunk) => chunk.energy.meanRms,
-    );
-    const chunkSpeechRatios = indicators.chunkIndicators.map(
+    const aggregateChunks = selectAggregateChunks(indicators.chunkIndicators);
+    const chunkMeanRms = aggregateChunks.map((chunk) => chunk.energy.meanRms);
+    const chunkSpeechRatios = aggregateChunks.map(
       (chunk) => chunk.speechActivity.chunkSpeechRatio,
     );
     const now = new Date().toISOString();
@@ -176,8 +179,8 @@ export async function saveSessionIndicators(
         indicators.pause.totalPauses,
         indicators.pause.totalPauseDurationMs,
         indicators.pause.longestPauseMs,
-        indicators.totalChunks > 0
-          ? indicators.pause.totalPauses / indicators.totalChunks
+        aggregateChunks.length > 0
+          ? indicators.pause.totalPauses / aggregateChunks.length
           : 0,
         indicators.speechActivity.teacherSpeechActivityRatio,
         mean(chunkSpeechRatios),

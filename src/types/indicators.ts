@@ -1,15 +1,5 @@
-// SQLite serialization notes for Phase 4B.4:
-// - Timeline arrays are serialized as JSON strings.
-// - Pitch placeholders in Phase 4B are stored as SQL NULL.
-// - Chunk indicators are stored as one row per chunk, not as a blob.
-//
-// VAD implementation note for Phase 4B.3:
-// The PCM pipeline uses float32 samples. Silero VAD requires int16 PCM, so the
-// VAD layer converts samples with Math.round(float32Sample * 32767). The rest
-// of the pipeline remains float32.
-
 export type ChunkPauseIndicators = {
-  /** Number of pauses in this chunk with duration >= PAUSE_MIN_DURATION_MS. */
+  /** Number of pauses in this chunk of at least 256 ms (8 frames). */
   pauseCount: number;
   /** Total duration of all detected pauses in this chunk, in milliseconds. */
   totalPauseDurationMs: number;
@@ -20,7 +10,7 @@ export type ChunkPauseIndicators = {
 };
 
 export type ChunkEnergyIndicators = {
-  /** Mean RMS energy across 20 ms frames in this chunk. */
+  /** Mean RMS energy across 512-sample frames in this chunk. */
   meanRms: number;
   /** Standard deviation of RMS energy across frames in this chunk. */
   stdRms: number;
@@ -37,12 +27,19 @@ export type ChunkPitchIndicators = {
   embeddingStd: number;
 };
 
+export type ChunkDiagnostics = {
+  /** 10th percentile of frame RMS in this chunk. */
+  noiseFloor: number;
+  /** Frames with RMS below this value are classed as silence. */
+  silenceThreshold: number;
+};
+
 export type ChunkSpeechActivityIndicators = {
-  /** Number of Silero VAD frames classified as speech in this chunk. */
+  /** Number of frames above the silence threshold in this chunk. */
   speechFrameCount: number;
-  /** Number of Silero VAD frames classified as silence in this chunk. */
+  /** Number of frames below the silence threshold in this chunk. */
   silenceFrameCount: number;
-  /** Speech frames divided by total VAD frames for this chunk, from 0.0 to 1.0. */
+  /** Speech frames divided by total frames for this chunk, from 0.0 to 1.0. */
   chunkSpeechRatio: number;
 };
 
@@ -53,14 +50,16 @@ export type ChunkIndicators = {
   chunkStartMs: number;
   /** Actual chunk duration in milliseconds; final padded chunks may be shorter than 10000 ms. */
   chunkDurationMs: number;
-  /** Pause metrics derived from PCM via Silero VAD. */
+  /** Pause metrics derived from PCM with an adaptive amplitude threshold. */
   pause: ChunkPauseIndicators;
   /** RMS energy metrics derived from PCM frames. */
   energy: ChunkEnergyIndicators;
-  /** Embedding-derived pitch proxy; null in Phase 4B and populated in Phase 4C. */
+  /** Embedding dispersion measure; null when embeddings are unavailable. */
   pitch: ChunkPitchIndicators | null;
-  /** Teacher speech activity metrics derived from PCM via Silero VAD. */
+  /** Speech activity metrics derived from PCM amplitude. */
   speechActivity: ChunkSpeechActivityIndicators;
+  /** Adaptive threshold values used to classify frames in this chunk. */
+  diagnostics: ChunkDiagnostics;
 };
 
 export type SessionPauseAggregates = {
@@ -107,7 +106,7 @@ export type SessionSpeechActivityAggregates = {
   totalSpeechMs: number;
   /** Total duration classified as silence across the session, in milliseconds. */
   totalSilenceMs: number;
-  /** Teacher microphone speech activity divided by session duration, from 0.0 to 1.0. */
+  /** Detected speech activity divided by session duration, from 0.0 to 1.0. */
   teacherSpeechActivityRatio: number;
 };
 
@@ -124,9 +123,9 @@ export type SessionIndicators = {
   pause: SessionPauseAggregates;
   /** Session-level RMS energy summary. */
   energy: SessionEnergyAggregates;
-  /** Session-level embedding pitch proxy; null in Phase 4B and populated in Phase 4C. */
+  /** Session-level embedding dispersion measure; null when no chunk has embeddings. */
   pitch: SessionPitchAggregates | null;
-  /** Session-level teacher speech activity summary. */
+  /** Session-level speech activity summary. */
   speechActivity: SessionSpeechActivityAggregates;
   /** Per-chunk indicators ordered by chunkIndex. */
   chunkIndicators: ChunkIndicators[];

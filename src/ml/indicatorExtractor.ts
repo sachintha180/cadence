@@ -60,6 +60,8 @@ function estimateNoiseFloor(frameRms: number[]) {
   return sorted[Math.min(index, sorted.length - 1)];
 }
 
+export const extractionTimings = { embeddingStdMs: 0 };
+
 function computeEmbeddingStd(embeddings: Float32Array | null) {
   if (!embeddings) {
     console.warn("[Cadence] Pitch proxy skipped: embeddings were null.");
@@ -96,19 +98,6 @@ function computeEmbeddingStd(embeddings: Float32Array | null) {
 
   return totalStd / EMBEDDING_DIMENSIONS;
 }
-
-function createSilenceChunk() {
-  return new Float32Array(SAMPLE_RATE * 10);
-}
-
-function createConstantToneChunk(amplitude: number) {
-  const chunk = new Float32Array(SAMPLE_RATE * 10);
-  chunk.fill(amplitude);
-  return chunk;
-}
-
-void createSilenceChunk;
-void createConstantToneChunk;
 
 /**
  * Extracts PCM-derived indicators from one 10-second, 16kHz mono chunk using
@@ -182,7 +171,9 @@ export const indicatorExtractionCallback: IndicatorExtractionCallback = (
   const speechRatio = frameCount > 0 ? speechFrameCount / frameCount : 0;
   const pauseDurationMs = (pauseFrames * FRAME_SIZE * 1000) / SAMPLE_RATE;
   const longestPauseMs = (longestPauseFrames * FRAME_SIZE * 1000) / SAMPLE_RATE;
+  const embeddingStdStart = performance.now();
   const embeddingStd = computeEmbeddingStd(embeddings);
+  extractionTimings.embeddingStdMs = performance.now() - embeddingStdStart;
 
   return {
     chunkIndex,
@@ -211,6 +202,10 @@ export const indicatorExtractionCallback: IndicatorExtractionCallback = (
       silenceFrameCount,
       // PCM-only ratio for Objective 1; VAD will refine this in Objective 2.
       chunkSpeechRatio: speechRatio,
+    },
+    diagnostics: {
+      noiseFloor,
+      silenceThreshold,
     },
   };
 };

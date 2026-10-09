@@ -38,6 +38,18 @@ function rowToRecordingSession(row: RecordingSessionRow): RecordingSession {
   };
 }
 
+async function ensureChunkEmbeddingStdColumnAsync(db: SQLite.SQLiteDatabase) {
+  const columns = await db.getAllAsync<TableColumnInfo>(
+    "PRAGMA table_info(chunk_indicators)",
+  );
+
+  if (!columns.some((column) => column.name === "embedding_std")) {
+    await db.execAsync(
+      "ALTER TABLE chunk_indicators ADD COLUMN embedding_std REAL;",
+    );
+  }
+}
+
 async function ensureSessionIndicatorPitchColumnsAsync(
   db: SQLite.SQLiteDatabase,
 ) {
@@ -143,6 +155,7 @@ export async function getRecordingDbAsync() {
           chunk_speech_ratio REAL NOT NULL,
           noise_floor REAL,
           silence_threshold REAL,
+          embedding_std REAL,
           PRIMARY KEY (session_id, chunk_index),
           FOREIGN KEY (session_id)
             REFERENCES recording_sessions(id)
@@ -175,6 +188,7 @@ export async function getRecordingDbAsync() {
       `);
 
       await ensureSessionIndicatorPitchColumnsAsync(db);
+      await ensureChunkEmbeddingStdColumnAsync(db);
 
       logDbEvent("database_initialized");
 
