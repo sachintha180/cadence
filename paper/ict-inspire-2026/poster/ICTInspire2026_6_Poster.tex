@@ -1,0 +1,220 @@
+\documentclass[final]{beamer}
+
+\usepackage[size=custom,width=118.9,height=84.1,scale=1.24]{beamerposter}
+
+\usetheme{confposter}
+
+\usepackage{ragged2e}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{slate}{HTML}{5B6B7C}
+\definecolor{slatelight}{HTML}{E6EBF1}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{item}{fg=navy}
+\setbeamercolor{item projected}{fg=white,bg=navy}
+\setbeamercolor{cboxb}{fg=black,bg=navy}
+\setbeamercolor{block title}{fg=navy,bg=slatelight}
+\setbeamercolor{block body}{fg=black,bg=slatelight}
+\setbeamercolor{background canvas}{bg=white}
+
+\newlength{\sepwid}
+\newlength{\onecolwid}
+\setlength{\paperwidth}{1189mm}
+\setlength{\paperheight}{841mm}
+\setlength{\sepwid}{0.024\paperwidth}
+\setlength{\onecolwid}{0.3013\paperwidth}
+\setlength{\topmargin}{-0.5in}
+
+\setbeamertemplate{headline}{
+ \leavevmode
+  \begin{columns}
+   \begin{column}{\linewidth}
+    \vskip0.5cm
+    \centering
+    \parbox{0.66\paperwidth}{\centering
+    {\color{navy}\huge\textbf{\inserttitle}\\[0.5ex]}
+    {\color{black}\Large\insertauthor\\[0.4ex]}
+    {\color{slate}\large\insertinstitute}}
+    \vskip0.3cm
+   \end{column}
+  \end{columns}
+ \vspace{0.1in}
+ \hspace{\sepwid}\begin{beamercolorbox}[wd=\dimexpr\paperwidth-2\sepwid\relax,colsep=0.15cm]{cboxb}\end{beamercolorbox}
+ \vspace{0.1in}
+}
+
+\newcommand{\bodyfont}{\fontsize{26}{30}\selectfont}
+\newcommand{\takefont}{\fontsize{32}{37}\selectfont}
+\newcommand{\titlefont}{\fontsize{46}{54}\selectfont}
+
+\setbeamertemplate{block begin}{
+  \par
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.4cm]{block title}
+    \sffamily\bfseries\titlefont\RaggedRight\hyphenpenalty10000 \insertblocktitle
+  \end{beamercolorbox}
+  \nointerlineskip{\color{navy}\rule{\linewidth}{0.25cm}}\par\nointerlineskip
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.5cm,vmode]{block body}
+  \justifying\bodyfont
+}
+\setbeamertemplate{block end}{
+  \end{beamercolorbox}
+  \vskip0.5cm
+}
+
+\setlength{\leftmargini}{1.4em}
+
+\newcommand{\takeaway}[1]{{\takefont\bfseries\color{navy}\RaggedRight\hyphenpenalty10000 #1\par}\vskip0.8ex}
+\newcommand{\fig}[2][\linewidth]{\par\vskip0.6ex{\centering\includegraphics[width=#1]{figures/#2}\par}\vskip0.6ex}
+\newcommand{\stat}[3]{{\setlength{\fboxsep}{0.4cm}\colorbox{white}{\parbox[c][2.8cm][c]{#1\linewidth}{\centering{\fontsize{56}{62}\selectfont\bfseries\color{navy}#2\par}\vskip0.6ex{\bodyfont\color{slate}#3\par}}}}}
+
+\addtobeamertemplate{headline}{}
+{\begin{tikzpicture}[remember picture, overlay]
+	\node [anchor=north west, inner sep=3cm]  at (current page.north west)
+	{\includegraphics[height=11cm]{UoVLogo}};
+	\end{tikzpicture}}
+
+\title{Feasibility and Validity of Offline Wav2Vec 2.0 Acoustic\\Indicators for Teacher Reflection on a Budget Android Phone}
+
+\author{Sachintha Senanayake, Dr. Ama Kulathilake}
+
+\institute{School of Computing and Engineering, University of West London, Colombo, Sri Lanka \\[1ex]
+			sachinthasenanayake180@gmail.com, amakulathilaka@gmail.com}
+
+\addtobeamertemplate{headline}{}
+{\begin{tikzpicture}[remember picture, overlay]
+	\node [anchor=north east, inner sep=3cm]  at (current page.north east)
+	{\includegraphics[height=13cm]{ICT Inspire Logo}};
+	\end{tikzpicture}}
+
+\begin{document}
+
+\begin{frame}[t]
+
+	\begin{columns}[t]
+
+		\begin{column}{\sepwid}\end{column}
+
+		\begin{column}{\onecolwid}
+
+			% column 1
+			\begin{block}{Why it matters}
+				\takeaway{Teachers learn by reviewing recordings of their own lessons, but cloud speech tools send students' voices to outside servers.}
+				Classroom audio holds the voices of students who are often minors. Processing it on the phone keeps the voices there. Budget phones have little memory and a slow processor, and cheap voice measures are rarely checked against a reference.
+			\end{block}
+
+			\begin{block}{What we asked}
+				\takeaway{Can a cheap phone analyse a lesson entirely on its own, and do its measures mean what they claim?}
+				\begin{enumerate}
+					\item Can a 94 million parameter speech model (wav2vec 2.0) run fully offline on a Samsung Galaxy A06, and at what cost in time and memory?
+					\item Do the app's voice measures agree with independent references?
+				\end{enumerate}
+			\end{block}
+
+			\begin{block}{How it works}
+				\takeaway{Record, analyse offline, read four measures, reflect.}
+				\fig{how_it_works.pdf}
+			\end{block}
+
+			\begin{block}{The app}
+				\takeaway{Teachers record a lesson or import a file, then run the analysis when they choose.}
+				\par\vskip0.6ex\noindent
+				\begin{minipage}[c]{0.52\linewidth}
+					\includegraphics[width=\linewidth]{figures/app_states.png}
+				\end{minipage}\hfill
+				\begin{minipage}[c]{0.46\linewidth}
+					\RaggedRight
+					\begin{itemize}
+						\item Recordings stop automatically at 90 minutes.
+						\item Imported files are copied into the app and checked first.
+						\item If an analysis fails, the session is kept and the teacher can run it again.
+					\end{itemize}
+				\end{minipage}
+			\end{block}
+
+		\end{column}
+
+		\begin{column}{\sepwid}\end{column}
+
+		\begin{column}{\onecolwid}
+
+			% column 2
+			\begin{block}{How we tested it}
+				\takeaway{We checked each measure against an independent reference with fixed rules.}
+				\fig[0.9\linewidth]{study_design.pdf}
+				\begin{itemize}
+					\item 30 windows (6.14 h) from 89 recordings of the first author's A-level Computer Science lessons, Theory and Practical.
+					\item All audio is real classroom recordings. Nothing is transcribed, and only aggregate results are reported.
+					\item The decision rules were fixed before the full corpus was analysed. Two were amended, and both amendments are disclosed in the paper.
+				\end{itemize}
+			\end{block}
+
+			\begin{block}{Finding 1: the speech detector agrees, but silence did much of the work}
+				\takeaway{The app's speech detector matched a trained detector closely. However, on this corpus, much of it came from silence.}
+				\fig[0.75\linewidth]{agreement.pdf}
+				\begin{itemize}
+					\item Agreement with Silero VAD was $\kappa = 0.956$ over 689,535 frames.
+					\item Zoom's default noise suppression left 92.0\% of Silero's non-speech frames near digital silence (in this corpus). Any volume threshold detects that.
+					\item On frames above near silence, agreement fell to $\kappa = 0.583$, which is moderate.
+					\item Silero itself matched hand labels at $\kappa = 0.899$.
+					\item The detector's output shifts with input gain.
+				\end{itemize}
+			\end{block}
+
+		\end{column}
+
+		\begin{column}{\sepwid}\end{column}
+
+		\begin{column}{\onecolwid}
+
+			% column 3
+			\begin{block}{Finding 2: ``acoustic variability'' does not measure expressive voice}
+				\takeaway{It rises with how much the teacher speaks and how loudly, not with pitch variety.}
+				\par\vskip0.6ex\noindent
+				\begin{minipage}[c]{0.5\linewidth}
+					\includegraphics[width=\linewidth]{figures/fig2_embedding_vs_f0.pdf}
+				\end{minipage}\hfill
+				\begin{minipage}[c]{0.47\linewidth}
+					\RaggedRight
+					\begin{itemize}
+						\item Correlation with speech amount: 0.879. With loudness: 0.812.
+						\item With pitch variability, after removing both: $-0.10$. The rule needed 0.3.
+						\item It should not be shown to teachers as expressiveness.
+					\end{itemize}
+				\end{minipage}
+			\end{block}
+
+			\begin{block}{Finding 3: it runs offline, but slower than real time}
+				\takeaway{A budget phone can analyse a lesson by itself, after the lesson.}
+				\par\vskip0.5ex\noindent\stat{0.27}{15.4 s}{to analyse 10 s of audio}\hfill\stat{0.27}{0.79 GB}{peak memory}\hfill\stat{0.36}{about 94 min}{estimated for a 60 min lesson}\par\vskip0.5ex
+				\fig[0.66\linewidth]{stage_times.pdf}
+				\begin{itemize}
+					\item The speech model is the whole bottleneck. Everything else takes about 3\% of real time.
+					\item Neither the phone's graphics processor nor Android's neural network interface gave a speed-up.
+				\end{itemize}
+			\end{block}
+
+			\begin{block}{Conclusion}
+				\takeaway{Offline, after-the-lesson analysis on a budget phone is feasible.}
+				\begin{itemize}
+					\item The speech activity and pause measures are usable, with the silence and gain caveats.
+					\item Acoustic variability should not be presented as expressiveness.
+					\item Next: a smaller model, more teachers and rooms without noise gating, and a study with teachers themselves.
+				\end{itemize}
+			\end{block}
+
+			\begin{block}{Key references}
+				Baevski et al. 2020 (wav2vec 2.0); Silero Team 2024 (Silero VAD); Boersma and Weenink (Praat); Vaidya et al. 2024 (layer 17); Landis and Koch 1977 (kappa bands); Zoom support (noise suppression). Full list in the paper.
+			\end{block}
+
+			{\bodyfont\color{slate}\RaggedRight Generative AI (Anthropic's Claude) assisted with code, analysis scripts and drafting. The authors revised and verified all content. No data or result was generated by AI.\par}
+
+		\end{column}
+
+		\begin{column}{\sepwid}\end{column}
+
+	\end{columns}
+
+\end{frame}
+
+\end{document}
