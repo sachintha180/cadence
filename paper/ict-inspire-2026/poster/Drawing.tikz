@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,calc,fit}
+\begin{document}
+	\pagestyle{empty}
+	
+\begin{figure}[h!]
+	% Define block styles
+	\tikzstyle{block} = [rectangle, draw=blue, fill=blue!20, text centered, rounded corners, minimum height=4em, line width = 2pt]
+	\tikzstyle{block1} = [rectangle, text centered, rounded corners, minimum height=1em, line width = 2pt]
+	\tikzstyle{block2} = [rectangle, draw=blue, rounded corners, minimum height=4em, line width = 2pt]
+	
+	
+	\tikzstyle{line} = [draw, -latex', line width = 2pt]
+	\tikzstyle{arrow} = [draw=blue, solid = blue!20, line width=2mm, fill=blue, -latex']
+	\tikzstyle{cloud} = [draw, ellipse,fill=red!20, node distance=3cm,
+	minimum height=2em]
+	
+	\begin{tikzpicture}[auto]
+	% Place Training
+	\node [block, text width=3cm] (trnimg) {
+		\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+		\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png} 
+				..............\\[2mm]
+		
+		\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+		\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+	};
+	\node [block, right of=trnimg, xshift=3cm, text width=2cm] (trntxt) {Feature Extraction (Patch-based Descriptors, e.g., SIFT)};
+	\path [arrow] (trnimg) -- (trntxt);
+	\node [block1, below right of=trnimg, xshift=1.5cm, yshift=-2cm] (trnset) {{\large Training Set}};
+	\node [block2, fit=(trnimg) (trntxt), inner sep=1mm] (trn) {};
+	
+	% Place Training
+	\node [block, text width=3cm, below of = trnimg, yshift = -5cm] (tstimg) {
+	\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+	\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png} 
+	..............\\[2mm]
+	
+	\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+	\includegraphics[width=.47\textwidth]{FS_CS_NNNNNew.png}
+	};
+	\node [block, right of=tstimg, xshift=3cm, text width=2cm] (tsttxt) {Feature Extraction (Patch-based Descriptors, e.g., SIFT)};
+	\path [arrow] (tstimg) -- (tsttxt);
+	\node [block1, below right of=tstimg, xshift=1.5cm, yshift=-2cm] (tstset) {{\large Testing Set}};
+	\node [block2, fit=(tstimg) (tsttxt), inner sep=1mm, below of = trn, yshift = -5cm, draw=blue] (tst) {};
+	
+	% Place Codebook Construction
+	\node [block1, above right of = trn, yshift=2.25cm, xshift=5.5cm, text width=3cm] (CompCB) {{\large Discriminative and Compact Codebook}};
+	\node [block, below of = CompCB, yshift=-0.65cm, text width=2.5cm] (fs) {Feature Selection};
+	\node [block, below of = fs, yshift=-1.5cm, text width=2.5cm] (cc) {Codebook Construction};
+	\node [block, below of = cc, yshift=-1.5cm, text width=2.5cm] (cs) {Codeword Selection};
+	\path [arrow] (fs) -- (cc);
+	\path [arrow] (cc) -- (cs);
+	\node [block2, fit=(fs) (cc) (cs), inner sep=1mm, below of = trn, yshift=-0.2cm, xshift=6.2cm, draw=blue] (codebook) {};
+	\path [arrow] (trntxt) -- (fs);
+	
+	\node [block, below of = cs, yshift=-1.5cm, text width=2.5cm] (cdc) {Compact and Discriminative Codebook};
+	\node [block, below of = cdc, yshift=-2cm, text width=2.5cm] (ir) {Image Representation (Histogram)};
+	\node [block, below of = ir, yshift=-1.5cm, text width=2.5cm] (cla) {Classification};
+	\path [arrow] (cs) -- (cdc);
+	\path [arrow] (cdc) -- (ir);
+	\path [arrow] (ir) -- (cla);
+	
+	\node [block1, below of = cdc, yshift=-0.5cm, text width=0.1cm] (cdcd) {};
+	
+	\path [arrow] (tsttxt) -- (cdcd);
+	
+	\end{tikzpicture}
+	\caption{A picture of the universe!}
+\end{figure}
+	
+\end{document}
