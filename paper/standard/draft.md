@@ -6,7 +6,7 @@ sachinthasenanayake180@gmail.com, amakulathilaka@gmail.com
 
 ## Abstract
 
-Teachers have few reflection tools that keep classroom audio private, because cloud speech services send student voices to a third party. This paper presents Cadence, an Android application that runs a 94 million parameter wav2vec 2.0 encoder fully offline on a Samsung Galaxy A06, a budget phone, and stores four scalar acoustic indicators per 10 s chunk. We report the device cost and a validity check of the speech activity, pause and embedding-dispersion indicators against external references on 30 windows from 89 lesson recordings, with decision rules fixed before the full-corpus analysis. Cadence's amplitude gate agreed with Silero VAD, a pre-trained neural voice activity detector, at a frame kappa of 0.956 and a pause event F1 of 0.959, but most frames Silero VAD marked as non-speech were near digital silence, and agreement on the remaining frames fell to a kappa of 0.583. Silero VAD agreed with hand labels at a kappa of 0.899. The embedding-dispersion indicator tracked speech activity and loudness and had a partial correlation of about minus 0.10 with pitch variability. INT8 quantisation gave a median embedding cosine similarity of 0.924. Encoder inference took 15.4 s per 10 s chunk on the CPU, with a peak memory use of 0.77 GB. Neither hardware accelerator path on the phone, the graphics processor or Android's on-device machine-learning interface, gave a speed-up. Offline post-hoc operation is feasible; real-time operation and the prosody indicator are not supported.
+Teachers have few reflection tools that keep classroom audio private, because cloud speech services send student voices to a third party. This paper presents Cadence, an Android application that runs a 94 million parameter wav2vec 2.0 encoder fully offline on a Samsung Galaxy A06, a budget phone, and stores four scalar acoustic indicators per 10 s chunk. We report the device cost and a validity check of the speech activity, pause and embedding-dispersion indicators against external references on 30 windows from 89 lesson recordings, with decision rules fixed before the full-corpus analysis. Cadence's amplitude gate agreed with Silero VAD, a pre-trained neural voice activity detector, at a frame kappa of 0.956 and a pause event F1 of 0.959, but most frames Silero VAD marked as non-speech were near digital silence, and agreement on the remaining frames fell to a kappa of 0.583. Silero VAD agreed with hand labels at a kappa of 0.899. The embedding-dispersion indicator tracked speech activity and loudness and had a partial correlation of about minus 0.10 with pitch variability. INT8 quantisation gave a median embedding cosine similarity of 0.924. Encoder inference took 15.4 s per 10 s chunk on the CPU, with a peak memory use of 0.79 GB. Neither hardware accelerator path on the phone, the graphics processor or Android's on-device machine-learning interface, gave a speed-up. Offline post-hoc operation is feasible; real-time operation and the prosody indicator are not supported.
 
 **Keywords:** on-device inference, wav2vec 2.0, voice activity detection, model quantisation, classroom audio, teacher reflection
 
@@ -211,12 +211,12 @@ Table V and Fig. 3 report the device runs. The three full CPU runs gave median i
 
 | Run | Inference (ms) | RTF | Memory (GB) | Outcome |
 | --- | --- | --- | --- | --- |
-| CPU 1 (parity) | 15,439 | 1.56 | 0.77 | |
-| CPU 2 | 15,424 | 1.56 | 0.73 | |
-| CPU 3 | 15,510 | 1.57 | 0.69 | |
-| NNAPI | 15,441 | 1.59 | 0.76 | no gain ($1.00\times$) |
-| GPU | none | none | 0.42 | failed to load |
-| No-op | 0.56 | 0.03 | 0.56 | n/a |
+| CPU 1 (parity) | 15,439 | 1.56 | 0.79 | |
+| CPU 2 | 15,424 | 1.56 | 0.75 | |
+| CPU 3 | 15,510 | 1.57 | 0.70 | |
+| NNAPI | 15,441 | 1.59 | 0.78 | no gain ($1.00\times$) |
+| GPU | none | none | 0.43 | failed to load |
+| No-op | 0.56 | 0.03 | 0.57 | n/a |
 
 The NNAPI delegate gave a speed-up of exactly $1.00\times$, with outputs that agreed with the CPU runs under the E9 bound, so it brought no gain. A speed-up of exactly $1.00\times$ suggests that NNAPI fell back to the CPU. The GPU delegate did not finish initialising within the 1,200 s run timeout and is reported as failed. The no-op model shows that everything except the encoder costs about 3% of real time; the encoder is the whole bottleneck.
 
@@ -228,7 +228,7 @@ E9 matched all 61 chunks of the parity run with the Python port (Table II). Spee
 
 ### A. What Holds
 
-Offline operation on a budget phone is feasible. A 94 million parameter encoder ran to completion on a 10 min lesson with a peak memory use of 0.77 GB on a 4 GB-class phone, with embedding memory bounded to one chunk. The application and the Python port agree on speech ratio and pause counts, so the validity results transfer to the shipped indicators, and on the noise-gated audio of this corpus the gate and the pause rule match a trained reference closely.
+Offline operation on a budget phone is feasible. A 94 million parameter encoder ran to completion on a 10 min lesson with a peak memory use of 0.79 GB on a 4 GB-class phone, with embedding memory bounded to one chunk. The application and the Python port agree on speech ratio and pause counts, so the validity results transfer to the shipped indicators, and on the noise-gated audio of this corpus the gate and the pause rule match a trained reference closely.
 
 ### B. What Fails
 
@@ -368,10 +368,10 @@ Sections V to VII and Abstract (v2 prints shares and relative changes as percent
 | Inference medians 15,439, 15,424, 15,510 ms; "15.4 to 15.5 s"; "15.4 s" | Table V, V.D, Abstract, VI.B | device_cost.csv inferenceMs_median; 05 summary E8 |
 | IQRs within 15,363 to 15,524 ms; wall 951 to 956 s; RTF 1.56, 1.56, 1.57 | V.D, Table V, VII | device_cost.csv inferenceMs_q1/q3, total_ms, real_time_factor |
 | Stage medians: inference 15,439, V_c 93, DB write 17, PCM 14 ms (pooled over the 3 CPU runs) | Fig. 3 caption | device_cost.csv per-run medians (median of three: 15,439; 92.7 to 93.0; 17.05 to 17.19; 14.02 to 14.16) |
-| VmHWM 0.77, 0.73, 0.69 GB | Table V, Abstract, VI.A | device_cost.csv vmhwm_kb / 1e6 (max PSS is no longer printed; the PSS-over-time panel was dropped) |
-| NNAPI 15,441 ms; RTF 1.59; VmHWM 0.76 GB; 1.00x | Table V, V.D | device_cost.csv nnapi20; 05 summary E8 |
-| GPU failed to load; VmHWM 0.42 GB; 1,200 s timeout | Table V, V.D | device_cost.csv gpu20; run_protocol.sh TIMEOUT_S |
-| No-op inference 0.56 ms; RTF 0.03; VmHWM 0.56 GB | Table V, V.D | device_cost.csv noop20 (0.561, 0.0297, 559780) |
+| VmHWM 0.79, 0.75, 0.70 GB (kB x 1024 / 1e9) | Table V, Abstract, VI.A | device_cost.csv vmhwm_kb / 1e6 (max PSS is no longer printed; the PSS-over-time panel was dropped) |
+| NNAPI 15,441 ms; RTF 1.59; VmHWM 0.78 GB; 1.00x | Table V, V.D | device_cost.csv nnapi20; 05 summary E8 |
+| GPU failed to load; VmHWM 0.43 GB; 1,200 s timeout | Table V, V.D | device_cost.csv gpu20; run_protocol.sh TIMEOUT_S |
+| No-op inference 0.56 ms; RTF 0.03; VmHWM 0.57 GB | Table V, V.D | device_cost.csv noop20 (0.561, 0.0297, 559780) |
 | E9: 61 chunks; 0.000; 100 percent; 0.0004 max 0.0019 | Table II, V.D | 05 summary E9; e9_parity.csv |
 | "about 94 min" for 60 min | VI.B | 60 x 1.56 |
 | E3: 11,268 frames; Silero kappa 0.899; gate 0.896; per segment 0.918, 0.906, 0.786; speech share 0.593, 0.621, 0.162 | Abstract, V.B | 04 summary E3; e3_hand_labels.csv |
