@@ -1,8 +1,8 @@
 # Feasibility and Validity of Offline Wav2Vec 2.0 Acoustic Indicators for Teacher Reflection on a Budget Android Phone
 
 Sachintha Senanayake and Dr. Ama Kulathilake
-School of Computing and Engineering, University of West London, London, United Kingdom
-34152602@student.uwl.ac.uk, ama_k@ancedu.com
+School of Computing and Engineering, University of West London, Colombo, Sri Lanka
+sachinthasenanayake180@gmail.com, amakulathilaka@gmail.com
 
 ## Abstract
 

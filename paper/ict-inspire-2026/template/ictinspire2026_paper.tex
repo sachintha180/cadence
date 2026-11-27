@@ -1,0 +1,220 @@
+\documentclass{ICTInspire}
+
+% ============================================================
+% Paper Information
+% ============================================================
+\title{An ICT Inspire Style Conference Paper Template Using Standard LaTeX Classes}
+
+\author{
+    Author One$^{1}$,
+    Author Two$^{2}$,
+    Author Three$^{3}$\\[3pt]
+    \small
+    $^{1}$Affiliation One\\
+    $^{2}$Affiliation Two\\
+    $^{3}$Affiliation Three\\
+    \small
+    \textit{Email: author@example.com}
+}
+
+\conference{ICT Inspire 2026}
+
+\begin{document}
+
+% ============================================================
+% Full-width Title
+% ============================================================
+\twocolumn[
+\begin{@twocolumnfalse}
+    \vspace{-2mm}
+    \maketitle
+\end{@twocolumnfalse}
+]
+
+% ============================================================
+% Abstract
+% ============================================================
+\begin{abstract}
+This paper presents a conference paper template developed
+for ICT Inspire 2026 using a dedicated LaTeX class file.
+The template provides a structured two-column format suitable
+for technical and research papers submitted to the symposium.
+It includes formatted title and author information, a full-width
+abstract, keywords, numbered sections, subsections, mathematical
+equations, figures, tables, citations, and references. The class
+file separates document content from formatting instructions,
+making the template easier to edit, maintain, and reuse.
+\end{abstract}
+
+\keywords{
+ICT Inspire 2026, conference paper, LaTeX,
+two-column layout, research paper, academic writing
+}
+
+% ============================================================
+% Main Paper -- TWO COLUMNS
+% ============================================================
+
+\section{Introduction}
+
+The introduction presents the background, motivation, and
+objectives of the research. The ICT Inspire 2026 paper template
+is designed to provide a consistent format for technical and
+research papers submitted to the symposium.
+
+The main body of the paper is formatted into two columns to
+provide an efficient and professional presentation of technical
+content. The title and abstract are presented across the full
+page width, followed by the two-column research content.
+
+Appropriate document formatting is important for presenting
+research findings clearly and consistently \cite{ref1}.
+
+\section{Related Work}
+
+Several approaches have been proposed for preparing technical
+research papers using LaTeX. Standard LaTeX classes provide
+considerable flexibility for creating conference-specific
+document layouts.
+
+The ICT Inspire 2026 template uses a dedicated\break
+\texttt{ictinspire2026} class. This provides centralized control
+over page dimensions, column spacing, typography, section
+headings, figures, tables, and other formatting elements while
+allowing authors to focus on the research content.
+
+\section{Methodology}
+
+The proposed template uses a dedicated conference class based
+on the standard \texttt{article} class. The \texttt{geometry}
+package controls the page dimensions, while the two-column
+mechanism provides the main research layout.
+
+\subsection{Two-Column Layout}
+
+The main body is automatically divided into two columns after
+the title and abstract area. Authors only need to use the
+conference class:
+
+\begin{verbatim}
+\documentclass{ictinspire2026}
+\end{verbatim}
+
+The class file contains the formatting rules, packages, margins,
+section styles, caption styles, and other presentation settings.
+
+\subsubsection{Mathematical Equations}
+
+Mathematical expressions can be included using the
+\texttt{amsmath} package. For example,
+
+\begin{equation}
+    y = f(x) = wx+b
+    \label{eq:linear}
+\end{equation}
+
+where $w$ represents the model parameter and $b$ represents
+the bias term.
+
+For a more complex equation,
+
+\begin{equation}
+    J(\theta)
+    =
+    \frac{1}{N}
+    \sum_{i=1}^{N}
+    \left(
+    y_i-\hat{y}_i
+    \right)^2 .
+    \label{eq:mse}
+\end{equation}
+
+\section{Experimental Results}
+
+Experimental results can be presented using tables and figures.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Classification Performance}
+    \label{tab:results}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & Accuracy (\%) & F1-score \\
+        \midrule
+        Method A & 91.20 & 0.90 \\
+        Method B & 94.50 & 0.93 \\
+        Proposed & 97.10 & 0.96 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The results in Table~\ref{tab:results} demonstrate that the
+proposed method achieves the highest classification accuracy.
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{
+        \begin{minipage}[c][35mm][c]{0.85\columnwidth}
+            \centering
+            System Architecture
+        \end{minipage}
+    }
+    \caption{Overall architecture of the proposed system.}
+    \label{fig:architecture}
+\end{figure}
+
+As shown in Fig.~\ref{fig:architecture}, the proposed system
+consists of several processing stages.
+
+\section{Discussion}
+
+The experimental findings indicate that the proposed approach
+provides competitive performance. The two-column presentation
+also allows a relatively large amount of technical information
+to be presented within a limited number of pages.
+
+The ICT Inspire 2026 template provides a consistent structure
+for presenting research contributions while allowing authors
+to include the necessary technical content.
+
+\section{Conclusion}
+
+This paper presented a conference paper template developed
+for ICT Inspire 2026 using a dedicated LaTeX class file.
+
+The title, author information, and abstract are displayed in
+full-page width, while the main research content is formatted
+into two columns. The template supports mathematical equations,
+figures, tables, citations, and references and provides a
+consistent format for research papers submitted to ICT Inspire
+2026.
+
+% ============================================================
+% References
+% ============================================================
+
+\balance
+
+\begin{thebibliography}{00}
+
+\bibitem{ref1}
+A. Author and B. Author,
+``A sample research paper,''
+\textit{International Journal of Computer Science},
+vol. 10, no. 2, pp. 100--110, 2025.
+
+\bibitem{ref2}
+J. Smith,
+\textit{Digital Image Processing},
+3rd ed. New York, NY, USA:
+Academic Press, 2024.
+
+\bibitem{ref3}
+R. Kumar,
+``Machine learning applications in image classification,''
+in \textit{Proc. Int. Conf. Artificial Intelligence},
+2025, pp. 120--125.
+
+\end{thebibliography}
+
+\end{document}

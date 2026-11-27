@@ -1,7 +1,7 @@
-"""Builds paper/cadence_paper_v2.docx from paper/draft.md inside the IEEE A4
+"""Builds paper/standard/cadence_paper_v3.docx from paper/standard/draft.md inside the IEEE A4
 conference template, reusing the template's styles, numbering and sections.
 
-Usage: python -I paper/build_docx.py
+Usage: python -I paper/standard/build_docx.py
 """
 import re
 import shutil
@@ -14,10 +14,10 @@ from xml.sax.saxutils import escape
 from latex2mathml.converter import convert as latex_to_mathml
 from lxml import etree
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = Path(r"D:\Documents\UWL Documents\CP6SL46O Project\Conference Template A4.docx")
-DRAFT = ROOT / "paper" / "draft.md"
-OUT = ROOT / "paper" / "cadence_paper_v3.docx"
+DRAFT = ROOT / "paper" / "standard" / "draft.md"
+OUT = ROOT / "paper" / "standard" / "cadence_paper_v3.docx"
 FIGS = ROOT / "research" / "figures"
 MML2OMML = Path(r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL")
 M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -200,7 +200,7 @@ def main():
     for i, (n, e) in enumerate(zip(names, emails)):
         inner = (
             runs(n) + "<w:r><w:br/></w:r>" + runs(affil_dept, "<w:i/>") + "<w:r><w:br/></w:r>"
-            + runs(affil_org) + "<w:r><w:br/></w:r>" + runs("London, United Kingdom")
+            + runs(affil_org) + "<w:r><w:br/></w:r>" + runs("Colombo, Sri Lanka")
             + "<w:r><w:br/></w:r>" + runs(e)
         )
         sect = ""

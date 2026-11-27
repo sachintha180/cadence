@@ -1,0 +1,275 @@
+\documentclass{ICTInspire}
+
+% ============================================================
+% Paper Information
+% ============================================================
+\title{Feasibility and Validity of Offline Wav2Vec 2.0 Acoustic Indicators for Teacher Reflection on a Budget Android Phone}
+
+\author{
+    Sachintha Senanayake,
+    Dr. Ama Kulathilake\\[3pt]
+    \small
+    School of Computing and Engineering, University of West London, Colombo, Sri Lanka\\
+    \small
+    \textit{Email: sachinthasenanayake180@gmail.com, amakulathilaka@gmail.com}
+}
+
+\conference{ICT Inspire 2026}
+
+\begin{document}
+
+% ============================================================
+% Full-width Title
+% ============================================================
+\twocolumn[
+\begin{@twocolumnfalse}
+    \vspace{-2mm}
+    \maketitle
+\end{@twocolumnfalse}
+]
+
+% ============================================================
+% Abstract
+% ============================================================
+\begin{abstract}
+Cloud speech services send classroom audio, with its student voices, to a third party. Cadence, an Android application, runs a 94 million parameter wav2vec 2.0 encoder fully offline on a Samsung Galaxy A06, a budget phone, and stores four acoustic indicators per 10~s chunk. We checked the speech activity indicator, an amplitude gate, against the Silero voice activity detector on 30 windows from 89 lesson recordings. Frame agreement was high, with a kappa of 0.956. Most of the frames Silero marked as non-speech, however, were near digital silence. On the remaining frames, kappa fell to 0.583. An embedding-dispersion indicator tracked speech activity and loudness and had a partial correlation of about minus 0.10 with pitch variability. Inference took 15.4~s per 10~s chunk on the CPU with 0.77~GB peak memory, and neither the graphics processor nor the neural network interface gave a speed-up. Offline post-hoc operation is feasible; real-time operation and the prosody indicator are not supported.
+\end{abstract}
+
+\keywords{
+on-device inference, wav2vec 2.0, voice activity detection, model quantisation, classroom audio, teacher reflection
+}
+
+% ============================================================
+% Main Paper -- TWO COLUMNS
+% ============================================================
+
+\section{Introduction}
+
+Reviewing a recording of one's own lesson is an established route to reflection and change in teaching practice \cite{tripp2012}, but it takes as long as the lesson. Speech analytics could shorten it, but sending classroom audio, which holds the voices of students who are often minors, to a cloud server raises consent and data-protection problems a teacher cannot resolve alone. On-device processing keeps the voice data on the phone \cite{dutta2025}, but must fit a budget phone's few gigabytes of memory and mobile-class central processing unit (CPU). Cheap indicators that fit such a device, such as amplitude gates, are rarely validated against a reference. Prior classroom audio systems report agreement with human annotation for a sound-level classifier \cite{owens2017} or recover instructional structure from live audio \cite{donnelly2016}. A self-supervised speech encoder \cite{baevski2020} with simple indicators on a low-cost phone has not been checked for cost or validity. This paper studies Cadence, an Android application that stores four scalar indicators per 10~s lesson chunk. Its contributions are:
+
+\begin{enumerate}[itemsep=0pt]
+    \item A fully offline pipeline running a 94 million parameter wav2vec 2.0 encoder with 8-bit integer (INT8) weights on a Samsung Galaxy A06 CPU, with embedding memory bounded to one chunk.
+    \item A measured account of its stage times, peak memory, INT8 quantisation effect and accelerator delegates, the TensorFlow Lite components that hand execution to the graphics processing unit (GPU) or Android's Neural Networks API (NNAPI).
+    \item A validity check of three indicators on 30 windows from 89 lesson recordings against a reference voice activity detector (VAD) \cite{silero2024} and Praat fundamental frequency (F0) variability \cite{boersma_praat}.
+\end{enumerate}
+
+The contribution is a measured on-device cost and a validity check of the indicators against external references, with decision rules fixed in advance; the models themselves are existing public checkpoints and tools.
+
+\section{Related Work}
+
+wav2vec 2.0 is pre-trained self-supervised on unlabelled audio, then fine-tuned on labelled speech \cite{baevski2020}. Pre-trained features capture pitch statistics, and in the 24-layer large model, layer 17 predicted children's oral reading fluency better than the final layer \cite{vaidya2024}. Dynamic-range quantisation stores weights as 8-bit integers, quantises activations at inference and needs no calibration data \cite{litert2026}. The closest prior system, Speecoach, gives pitch variation and speech rate feedback to educators \cite{okrasa2022}. Silero voice activity detection (VAD) \cite{silero2024} is a pre-trained neural detector that outputs a speech probability per short frame.
+
+\section{System}
+
+Fig.~\ref{fig:pipeline} shows the React Native application's pipeline. Session aggregates use only retained chunks, with a true duration of at least 8~s, or all chunks if none qualifies.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/fig1_pipeline.pdf}
+    \caption{Cadence pipeline. Audio at 16~kHz mono, split into 10~s chunks with a zero-padded tail, passes one chunk at a time through the INT8 encoder; four indicators per chunk are written to SQLite as one scalar row, and the $500 \times 768$ embedding is discarded before the next chunk.}
+    \label{fig:pipeline}
+\end{figure*}
+
+\textbf{Encoder.} The encoder is the facebook/wav2vec2-base-960h checkpoint \cite{baevski2020}, fine-tuned with connectionist temporal classification (CTC) on 960~h of LibriSpeech; without the CTC head it has 94,371,712 parameters, none trained here. Dynamic-range quantisation \cite{litert2026} converted it to TensorFlow Lite with INT8 weights and 32-bit float (float32) input and output, from 360.5~MiB to 91.87~MiB. A chunk of 160,000 float32 samples yields 499 frames at a 20~ms step plus a zero padding row, a $500 \times 768$ output. The shipped build configures no delegate, so the model runs on the CPU.
+
+\textbf{Indicators.} The real pulse-code modulation (PCM) samples $x[n]$ of a chunk are split into $F$ frames of $N = 512$ samples (32~ms); frame $f$ has $N_f$ samples, fewer in the last frame. The frame energy is
+\begin{equation}
+    r_f = \sqrt{\frac{1}{N_f} \sum_{n \in f} x[n]^2}
+    \label{eq:energy}
+\end{equation}
+With $P_{10}$ the nearest-rank 10th percentile of $\{r_f\}$ (index $\lfloor 0.1F \rfloor$ of the sorted values), the silence threshold is
+\begin{equation}
+    \tau = \max\left(0.001,\ 2.5\,P_{10}\right)
+    \label{eq:threshold}
+\end{equation}
+A frame is speech when $r_f \geq \tau$, and a pause is a run of at least 8 silent frames (256~ms) within one chunk, edges included. The speech activity ratio is the fraction of speech frames, averaged over retained chunks weighted by true duration. Energy consistency $E$ is the population standard deviation of the chunk mean of $r_f$, in float amplitude units, so it depends on microphone gain and distance. With $e[t, d]$ the embedding at time step $t$ and dimension $d$, and $\mathrm{sd}_t$ the population standard deviation over the 500 steps, the acoustic variability is
+\begin{equation}
+    V_c = \frac{1}{768} \sum_{d=1}^{768} \mathrm{sd}_t\left(e[t, d]\right)
+    \label{eq:vc}
+\end{equation}
+$V_c$ is an embedding-dispersion measure over all 500 rows, including the padding row and padded tail audio, and is not restricted to speech frames; its session value is the mean over retained chunks.
+
+\textbf{Memory and privacy.} One 1.536~MB embedding is held at a time, so embedding memory is bounded, but the decoded audio is held for the whole run. The application makes no network call, and the INTERNET permission is blocked in release builds.
+
+\section{Method}
+
+\textbf{Corpus.} The corpus holds 89 recordings of the first author's A-level Computer Science lessons, labelled Theory or Practical. All audio is real classroom recordings; no synthetic or generated data was used. A script drew 30 windows of 10 to 15~min, 15 per type, a number that fit the compute and labelling budget. Ten are the lessons from the first author's undergraduate project, and 20 are seeded random windows from recordings of at least 16~min. They total 6.14~h, with 2,225 chunks, 2,204 retained. Students are audible, and some may be under 18; they permitted research use if published data are anonymised. The pipeline and the analysis keep only acoustic measures: nothing is transcribed and no speaker is identified. No ethics committee approved this secondary analysis, and only aggregate statistics are reported.
+
+\textbf{Reference measures.} Silero VAD \cite{silero2024} version 6.2.3 scores each 512-sample frame of the gate's grid; frames at or above its default threshold of 0.5 are reference speech, and reference pauses use the gate's rule. The first author hand-labelled all speech, leaving silences of 0.25~s or more unlabelled, in three 2~min segments fixed before any result was seen, blind to detector outputs. F0 comes from Praat autocorrelation \cite{boersma_praat} (6.1.38 via Parselmouth \cite{jadoul2018}; 10~ms step, 75 to 500~Hz). Chunk pitch variability is the population standard deviation of $12 \log_2(F_0 / 100\,\mathrm{Hz})$ over voiced frames, in semitones, undefined below 20 voiced frames. The INT8 reference is the same checkpoint in float32 PyTorch, so fidelity includes conversion as well as quantisation error.
+
+\textbf{Analyses and pre-set rules.} Table~\ref{tab:rules} lists the experiments, metrics and decision rules, which were fixed before the full corpus was analysed. Two were amended: E5, after an early partial run showed the floor binding, checks pause counts only where it does not bind; E8 uses a $V_c$ bound because the device logs no cosine. E2 measures frame agreement with Cohen's kappa $\kappa$ \cite{cohen1960}, the share of frames on which two labellers agree, corrected for the agreement expected by chance: $\kappa = 1$ is perfect agreement and $\kappa = 0$ is chance level. Its labels are adapted from \cite{landis1977}, whose bands are 0.41 to 0.60 moderate, 0.61 to 0.80 substantial and 0.81 to 1.00 almost perfect. Pauses are paired one-to-one by highest intersection over union (IoU), the overlap of two pauses divided by their combined span, and a pair with IoU $\geq 0.5$ is a match.
+
+\begin{table*}[t]
+    \centering
+    \caption{Experiments, metrics and decision rules}
+    \label{tab:rules}
+    \scriptsize
+    \begin{tabular}{l p{0.15\textwidth} p{0.33\textwidth} p{0.36\textwidth}}
+        \toprule
+        ID & Question & Metric & Rule \\
+        \midrule
+        E1 & INT8 fidelity & Median per-chunk row cosine vs float32; median absolute relative drift of $V_c$ & Preserved: cosine $\geq 0.99$ and drift below 5\%; else measured cost \\
+        E2 & Gate vs Silero VAD & Frame $\kappa$ \cite{cohen1960}; pause event F1 at IoU $\geq 0.5$ & $\kappa \geq 0.6$ substantial, 0.4 to 0.6 moderate, else weak (adapted from \cite{landis1977}); pause F1 $\geq 0.7$ acceptable \\
+        E3 & Silero vs hand labels & Pooled frame $\kappa$ & $\kappa \geq 0.7$: Silero usable; else E2 against hand labels only \\
+        E4 & $V_c$ vs pitch variability & Partial Spearman $\rho$ with F0 semitone std, given Silero speech ratio and mean RMS & Tracks pitch: $\rho \geq 0.3$ and 95\% confidence interval (CI) excludes 0; else negative finding \\
+        E5 & Gain invariance & PCM scaled by 0.5 and 2 without clipping & Invariant: speech ratio change $< 0.01$ and identical pause counts where the 0.001 floor does not bind \\
+        E6 & Threshold sensitivity & Frame and pause F1 vs Silero over a 75-cell grid of threshold multiplier, percentile and minimum pause frames & Adequate: within 0.05 F1 of the best cell on both metrics \\
+        E7 & Theory vs Practical & Window means of four measures (Section V.C); Mann-Whitney U, Cliff's $\delta$ \cite{cliff1993}, Holm over four tests \cite{holm1979} & Difference: corrected $p < 0.05$ and $\lvert\delta\rvert \geq 0.33$ \\
+        E8 & Device cost & Median stage time per chunk; peak memory; delegate speed-up & Delegate wins: $\geq 1.5\times$ faster than CPU and median $\lvert\Delta V_c\rvert < 0.005$ \\
+        E9 & App vs Python parity & Per-chunk speech ratio, pause count and $V_c$ on one WAV & Parity: speech ratio difference $< 0.01$, equal pause count on $\geq 95$\% of chunks, median $\lvert\Delta V_c\rvert < 0.005$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+The 95\% CIs in brackets come from a cluster bootstrap: the 30 windows are resampled with replacement 1,000 times, so the chunks of one window, which share a speaker, room and microphone, stay together.
+
+\textbf{Device protocol.} A Samsung Galaxy A06, a 4~GB-class phone, ran Android 16 in airplane mode. Three CPU runs processed one 10~min window (609.6~s, 61 chunks); stage times are medians and interquartile ranges (IQR) without the first two warm-up chunks. Peak memory is the peak resident set size (VmHWM), the most physical memory the process held at once. The real-time factor (RTF) is run time divided by audio duration. Recordings are analysed after the lesson; no live capture was evaluated, and real-time capability is assessed only through the measured RTF. Three 20-chunk trials used the NNAPI delegate, the GPU delegate and a no-op model with an all-zero embedding in place of the encoder. E9 compares the first CPU run's per-chunk scalars with a Python re-implementation of the application's indicator code (the Python port).
+
+\section{Results}
+
+\subsection{INT8 Fidelity (E1)}
+
+INT8 missed both fidelity rules. The median per-chunk row cosine was 0.924 [0.917, 0.930], below 0.99, and its 5th percentile of 0.601 [0.515, 0.691] shows that some chunks diverge strongly. The median absolute relative drift of $V_c$ was 9.1\% [8.2, 10.4], above 5\% (median relative drift $-8.1$\%, IQR $-16.3$ to $-4.0$). The conversion therefore has a measurable cost. Conversion and quantisation error are not separated, and the zero padding row changes $V_c$ by a negligible median of 0.02\%.
+
+\subsection{Speech Activity and Pauses (E2, E3, E5, E6)}
+
+The gate agreed with Silero VAD at $\kappa = 0.956$ [0.953, 0.960] over 689,535 pooled frames, above the 0.6 rule, with an accuracy of 0.979 [0.978, 0.980]. It found 7,685 pauses and Silero 7,801, a pause F1 of 0.959 [0.953, 0.964].
+
+A post-hoc analysis, not pre-registered, found a cause the plan did not anticipate: 37.5\% [34.3, 41.1] of retained frames, and 92.0\% [90.9, 93.0] of Silero non-speech frames, had an RMS below 0.0004, near digital silence. The lessons were recorded in Zoom with its default noise suppression \cite{zoom_settings}, which in this corpus gates the audio to near digital silence at the source, so most reference non-speech is silence that any amplitude threshold detects. On frames at or above 0.0004, only 5.2\% were Silero non-speech, and $\kappa$ fell to 0.583 [0.567, 0.600], moderate in the Table~\ref{tab:rules} bands, with an accuracy of 0.967 [0.964, 0.969]; the headline $\kappa$ mostly measures agreement on gated silence.
+
+In E3, Silero VAD agreed with the hand labels at a pooled $\kappa = 0.899$ over 11,268 frames, above the 0.7 rule, so it is a usable reference. Per segment $\kappa$ was 0.918, 0.906 and 0.786, lowest where speech filled 16\% of frames, and the gate scored 0.896 against the hand labels. The segments also contain gated silence, so E3 does not remove the gating caveat.
+
+In E5, the 0.001 floor in \eqref{eq:threshold} set the threshold on 96.2\% of chunks (2,120 of 2,204) at the original gain. On this corpus the adaptive threshold therefore acts as a fixed 0.001 gate. At gain 0.5 the floor bound on 2,147 chunks, the speech ratio changed by up to 0.058 and 86.5\% of pause counts stayed equal. At gain 2.0 the figures were 2,027, 0.045 and 86.2\%. Both changes exceed the 0.01 rule, so the gate is not gain-invariant. Where the floor was free at both gains (57 and 84 chunks), all pause counts were equal. On three windows (205 chunks), $V_c$ also changed by a median of 2.2\% at gain 0.5 and 1.5\% at gain 2.0.
+
+In E6, the default was within 0.05 of the best of 75 cells (frame and pause F1 0.982 and 0.959; best 0.983 and 0.959); the grid is flat because the floor sets most thresholds.
+
+\subsection{Embedding Dispersion and Prosody (E4, E7)}
+
+On the 2,076 chunks with defined F0, the Spearman correlation of $V_c$ with the F0 semitone standard deviation was weak and negative, $\rho = -0.089$ [$-0.152$, $-0.032$]. It was strong with the Silero speech ratio, 0.879 [0.846, 0.907], and with mean RMS, 0.812 [0.769, 0.852], and also 0.879 with voiced fraction and 0.874 with gate speech ratio. The partial correlation with F0 variability, given speech ratio and RMS, was $\rho = -0.101$ [$-0.147$, $-0.056$], below the 0.3 rule, so $V_c$ does not track pitch variability beyond speech activity and loudness (Fig.~\ref{fig:vc}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{figures/fig2_embedding_vs_f0.pdf}
+    \caption{$V_c$ against F0 semitone standard deviation per chunk, coloured by Silero speech ratio.}
+    \label{fig:vc}
+\end{figure}
+
+In E7, no Theory versus Practical window mean of $V_c$, F0 std, Silero speech ratio or pauses per minute met the rule (largest absolute Cliff's $\delta$ 0.280, smallest Holm $p$ 0.794), so the lesson types did not differ.
+
+\subsection{Device Cost and Parity (E8, E9)}
+
+The three CPU runs gave median inference times of 15,424 to 15,510~ms, about 15.4 to 15.5~s per 10~s chunk (IQRs within 15,363 to 15,524~ms), and took 951 to 956~s for 609.6~s of audio, an RTF of 1.56 to 1.57, with a peak memory of 0.69 to 0.77~GB. The NNAPI trial took 15,441~ms per chunk at an RTF of 1.59 and 0.76~GB; the GPU trial failed to load, at 0.42~GB; and the no-op model took 0.56~ms per chunk at an RTF of 0.03 and 0.56~GB. Every other per-chunk stage costs under 0.1~s (medians over the three runs: inference 15,439~ms, acoustic variability 93~ms, database write 17~ms, PCM indicators 14~ms).
+
+NNAPI gave exactly $1.00\times$ with outputs within the E9 bound, which suggests that it fell back to the CPU; the GPU delegate did not initialise within the 1,200~s run timeout. The no-op model puts everything except the encoder at about 3\% of real time, so the encoder is the whole bottleneck.
+
+E9 matched the Python port on all 61 chunks: equal pause counts, a speech ratio difference of 0.000 and a median $\lvert\Delta V_c\rvert$ of 0.0004 (maximum 0.0019). The offline results therefore describe the application's indicators.
+
+\section{Discussion and Limitations}
+
+\begin{itemize}[itemsep=0pt]
+    \item One teacher, one course and one Zoom setup, whose noise gating inflates frame agreement and makes the adaptive floor bind; the results do not generalise beyond that setting. On the device, only a 10~min recording was run.
+    \item The validation sample is 30 windows (6.14~h) from one teacher; the cluster-bootstrap CIs describe only this sample, and the results need a larger multi-teacher corpus.
+    \item Students are audible, and some may be under 18. Publication is aggregate-only on the basis of participant permission; no ethics committee approved this secondary analysis.
+    \item Energy consistency and the interpreter bands shown to the teacher are not validated, no usability study was run, and the real-time target set for the application is missed.
+    \item E3 uses one annotator on three 2~min segments, with no inter-rater measure or CI.
+\end{itemize}
+
+\section{Conclusion}
+
+A 94 million parameter wav2vec 2.0 encoder can run fully offline on a budget Android phone, at 1.56 times real time on the CPU; no delegate gave a speed-up, so post-hoc analysis is the supported mode: a 60~min lesson needs about 94~min, which post-hoc reflection tolerates. Much of the gate's agreement with the reference detector comes from gated silence, the gate shifts with microphone gain, and the embedding-dispersion indicator tracks speech activity and loudness rather than prosody. Next steps are a smaller or distilled encoder, intermediate layers as a prosody source, and a multi-teacher corpus without noise gating. A teacher-facing evaluation is needed before any claim about reflection.
+
+\section*{Acknowledgment}
+
+Generative AI (Anthropic's Claude) assisted with the application code, the analysis scripts and drafting the text, which the authors revised and verified. No data or result was generated by AI.
+
+% ============================================================
+% References
+% ============================================================
+
+\balance
+
+\begin{thebibliography}{00}
+
+\bibitem{tripp2012}
+T. R. Tripp and P. J. Rich,
+``The influence of video analysis on the process of teacher change,''
+\textit{Teach. Teach. Educ.}, vol. 28, no. 5, pp. 728--739, Jul. 2012.
+
+\bibitem{dutta2025}
+S. Dutta, S. Chandupatla, and J. Hansen,
+``Adapting Whisper for lightweight and efficient automatic speech recognition of children for on-device edge applications,''
+arXiv:2507.14451, Jul. 2025.
+
+\bibitem{owens2017}
+M. T. Owens \textit{et al.},
+``Classroom sound can be used to classify teaching practices in college science courses,''
+\textit{Proc. Natl. Acad. Sci. U.S.A.}, vol. 114, no. 12, pp. 3085--3090, Mar. 2017.
+
+\bibitem{donnelly2016}
+P. J. Donnelly \textit{et al.},
+``Automatic teacher modeling from live classroom audio,''
+in \textit{Proc. 24th Conf. User Modeling, Adaptation and Personalization (UMAP)}, Halifax, Canada, 2016, pp. 45--53.
+
+\bibitem{baevski2020}
+A. Baevski \textit{et al.},
+``wav2vec 2.0: A framework for self-supervised learning of speech representations,''
+in \textit{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+
+\bibitem{silero2024}
+Silero Team,
+``Silero VAD: Pre-trained enterprise-grade voice activity detector (VAD), number detector and language classifier,''
+GitHub repository, 2024.
+
+\bibitem{boersma_praat}
+P. Boersma and D. Weenink,
+``Praat: Doing phonetics by computer,''
+computer program, version 6.1.38. Accessed: Oct. 9, 2026.
+
+\bibitem{vaidya2024}
+M. Vaidya, B. K. Sahoo, and P. Rao,
+``Deep learning for assessment of oral reading fluency,''
+arXiv:2405.19426, May 2024.
+
+\bibitem{litert2026}
+Google AI Edge,
+``Post-training quantization,''
+LiteRT documentation. Accessed: Oct. 9, 2026.
+
+\bibitem{okrasa2022}
+M. Okrasa \textit{et al.},
+``Supporting self-development of speech delivery for education professionals,''
+in \textit{Proc. 21st Int. Conf. Mobile Ubiquitous Multimedia (MUM)}, 2022, pp. 251--253.
+
+\bibitem{jadoul2018}
+Y. Jadoul, B. Thompson, and B. de Boer,
+``Introducing Parselmouth: A Python interface to Praat,''
+\textit{J. Phonetics}, vol. 71, pp. 1--15, Nov. 2018.
+
+\bibitem{cohen1960}
+J. Cohen,
+``A coefficient of agreement for nominal scales,''
+\textit{Educ. Psychol. Meas.}, vol. 20, no. 1, pp. 37--46, Apr. 1960.
+
+\bibitem{landis1977}
+J. R. Landis and G. G. Koch,
+``The measurement of observer agreement for categorical data,''
+\textit{Biometrics}, vol. 33, no. 1, pp. 159--174, Mar. 1977.
+
+\bibitem{cliff1993}
+N. Cliff,
+``Dominance statistics: Ordinal analyses to answer ordinal questions,''
+\textit{Psychol. Bull.}, vol. 114, no. 3, pp. 494--509, Nov. 1993.
+
+\bibitem{holm1979}
+S. Holm,
+``A simple sequentially rejective multiple test procedure,''
+\textit{Scand. J. Statist.}, vol. 6, no. 2, pp. 65--70, 1979.
+
+\bibitem{zoom_settings}
+Zoom Video Communications,
+``Changing settings in the Zoom Workplace desktop and mobile app,''
+Zoom Support. Accessed: Oct. 9, 2026.
+
+\end{thebibliography}
+
+\end{document}
