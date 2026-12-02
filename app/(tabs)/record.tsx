@@ -22,7 +22,7 @@ import * as Crypto from "expo-crypto";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 
 import { useModel } from "@/components/ModelProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -44,7 +44,9 @@ import {
   createRecordingSessionAsync,
   updateRecordingSessionAsync,
 } from "@/services/recordingDb";
+import { deletePreprocessedRecordingAsync } from "@/services/audioPreprocessing";
 import {
+  deleteRecordingFileAsync,
   ensureRecordingsDirectoryAsync,
   getRecordingPath,
   persistRecordingAsync,
@@ -55,6 +57,7 @@ import { logRecorderEvent } from "@/services/recordingLog";
 
 export default function RecordScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { showToast } = useToast();
   const { getModel, state: modelState, error: modelError } = useModel();
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -523,7 +526,9 @@ export default function RecordScreen() {
           }
         },
         onInferenceProgress: (chunkIndex, total) => {
-          setProcessingLabel(`Running inference ${chunkIndex}/${total} chunks...`);
+          setProcessingLabel(
+            `Analysing ${chunkIndex}/${total}, about ${(total - chunkIndex) * 15} s left`,
+          );
         },
       });
       setInferenceResult(nextInferenceResult);
@@ -538,6 +543,20 @@ export default function RecordScreen() {
 
       setActiveSession(completedSession);
       showToast({ message: "Recording processed.", kind: "success" });
+
+      try {
+        await deleteRecordingFileAsync(activeSession.audioPath);
+        await deletePreprocessedRecordingAsync(activeSession.id);
+      } catch (error) {
+        console.warn("[Cadence] Could not delete recording audio", error);
+      }
+
+      setActiveSession(null);
+      setAnalysisJob(null);
+      setInferenceResult(null);
+      setElapsedMs(0);
+      setRecorderState("idle");
+      router.push(`/results/${activeSession.id}`);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Processing failed.";
