@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cadence stand loop</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;cursor:none;font-family:"Segoe UI",Arial,sans-serif;color:#1F3A5F}
+.s{position:absolute;inset:0;box-sizing:border-box;padding:5vh 5vw;opacity:0;transition:opacity 1s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh}
+.s.on{opacity:1}
+h1{font-size:7vh;margin:0}
+h2{font-size:6vh;margin:0}
+p{margin:0;font-size:3.6vh;color:#5B6B7C}
+.big{color:#1F3A5F;font-size:16vh;font-weight:700;margin:0}
+.title{color:#1F3A5F;font-size:5.4vh;font-weight:600;max-width:80vw}
+img{max-width:88vw;object-fit:contain}
+.fig{max-height:62vh}
+.row{display:flex;gap:1vw;align-items:stretch}
+.box{background:#E6EBF1;border:.4vh solid #9AA8B8;border-radius:1.5vh;padding:3vh 1vw;width:17vw;box-sizing:content-box;font-size:3.2vh;color:#5B6B7C}
+.box b{display:block;font-size:4.4vh;color:#1F3A5F;margin-bottom:1vh}
+.arr{align-self:center;font-size:6vh;color:#1F3A5F}
+.stats{display:flex;gap:3vw}
+.stats div{font-size:3.4vh;color:#5B6B7C;max-width:26vw}
+.stats b{display:block;white-space:nowrap;font-size:6vh;color:#1F3A5F}
+</style></head><body>
+
+<div class="s">
+<p class="big">Cadence</p>
+<p class="title">Feasibility and Validity of Offline Wav2Vec 2.0 Acoustic Indicators for Teacher Reflection on a Budget Android Phone</p>
+<p>ICT Inspire 2026 | Paper 6 | Sachintha Senanayake, Dr. Ama Kulathilake</p>
+</div>
+
+<div class="s">
+<h2>How it works</h2>
+<div class="row">
+<div class="box"><b>Record</b>The teacher records or imports a lesson on a budget phone</div><span class="arr">&rarr;</span>
+<div class="box"><b>Analyse offline</b>The phone processes the audio in 10 s pieces; nothing is uploaded</div><span class="arr">&rarr;</span>
+<div class="box"><b>Four measures</b>Speech activity, pauses, energy consistency, acoustic variability</div><span class="arr">&rarr;</span>
+<div class="box"><b>Reflect</b>The teacher reviews the measures after the lesson</div>
+</div>
+</div>
+
+<div class="s">
+<h2>The app</h2>
+<img src="loop-assets/app_states.png" style="max-height:80vh;max-width:60vw">
+</div>
+
+<div class="s">
+<h2>Finding 1: the speech detector agrees, but silence did much of the work</h2>
+<img class="fig" src="loop-assets/agreement.png">
+<p>The app's speech detector matched a trained detector closely. However, on this corpus, much of it came from silence.</p>
+</div>
+
+<div class="s">
+<h2>Finding 3: it runs offline, but slower than real time</h2>
+<div class="stats">
+<div><b>15.4 s</b>to analyse 10 s of audio</div>
+<div><b>0.79 GB</b>peak memory</div>
+<div><b>about 94 min</b>(estimated) for a 60 min lesson</div>
+</div>
+<img class="fig" style="max-height:46vh" src="loop-assets/stage_times.png">
+</div>
+
+<div class="s">
+<h2>Try it on the phone</h2>
+<img src="loop-assets/qr.svg" style="height:55vh">
+<p style="font-size:4.4vh;color:#1F3A5F">https://github.com/sachintha180/cadence</p>
+</div>
+
+<script>
+var s=document.querySelectorAll('.s'),i=(parseInt(location.hash.slice(1))||1)-1,t;
+function show(n){s[i].classList.remove('on');i=n%s.length;s[i].classList.add('on')}
+s[i].classList.add('on');
+if(!/^#\d/.test(location.hash))t=setInterval(function(){show(i+1)},8000);
+</script>
+</body></html>
