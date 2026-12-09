@@ -1,0 +1,64 @@
+[
+  {
+    "id": "s01-model",
+    "title": "10 s of audio becomes 500 vectors of 768 numbers",
+    "notes": "wav2vec 2.0 is pre-trained on unlabelled audio and then fine-tuned on labelled speech. Here it is the facebook/wav2vec2-base-960h checkpoint, fine-tuned with CTC on 960 hours of LibriSpeech. Seven convolution layers turn 16 kHz audio into one step per 20 ms. Twelve transformer layers with 768 dimensions give each step a vector of 768 numbers. A 10 s chunk gives 499 steps plus one zero padding row, so 500 by 768. The text-output CTC head is dropped, which leaves 94,371,712 parameters. INT8 shrinks the model from 360.5 MiB to 91.87 MiB. The layer counts come from the checkpoint's config.json, not from the paper."
+  },
+  {
+    "id": "s02-related",
+    "label": "Related work",
+    "title": "Prior work has not checked this on a low-cost phone",
+    "notes": "Reviewing a recording of one's own lesson is an established route to reflection and change in teaching practice (Tripp and Rich 2012). Prior classroom audio systems report agreement with human annotation for a sound-level classifier (Owens et al. 2017) or recover instructional structure from live audio (Donnelly et al. 2016). The closest prior system, Speecoach, gives pitch variation and speech rate feedback to educators (Okrasa et al. 2022). On-device processing keeps voice data on the phone (Dutta et al. 2025). Vaidya et al. 2024 found that layer 17 of a 24-layer large model predicted children's oral reading fluency better than the final layer. A self-supervised speech encoder with simple indicators on a low-cost phone had not been checked for cost or validity."
+  },
+  {
+    "id": "s03-frames",
+    "title": "Each 32 ms frame gets one energy value",
+    "notes": "The app splits each 10 second chunk of raw audio into frames of 512 samples, which is 32 ms. Each frame gets one value, its root mean square energy r_f. The bars are a made-up 20-frame chunk, not study data."
+  },
+  {
+    "id": "s04-threshold",
+    "title": "The silence threshold comes from the quietest frames",
+    "notes": "P10 is the energy at zero-based index floor(0.1 F) of the sorted frame energies. The threshold is the larger of 0.001 and 2.5 times P10, and a frame with r_f at or above it counts as speech. In this made-up chunk the 0.001 floor sets the threshold, as it did on 96.2 percent of study chunks."
+  },
+  {
+    "id": "s05-speech",
+    "label": "Measure 1 of 4: Speech activity ratio",
+    "title": "Speech activity ratio is the share of speech frames",
+    "notes": "The ratio is the fraction of frames that are speech. Here 9 of 20 frames are speech, so the ratio is 0.45. The session value averages chunks, weighted by their true duration."
+  },
+  {
+    "id": "s06-pauses",
+    "label": "Measure 2 of 4: Pauses",
+    "title": "A pause is 8 or more silent frames in a row",
+    "notes": "A pause is a run of at least 8 silent frames, which is 256 ms, within one chunk. Edges of the chunk are included. The run of 9 silent frames counts as a pause, and the run of 2 is too short."
+  },
+  {
+    "id": "s07-energy",
+    "label": "Measure 3 of 4: Energy consistency",
+    "title": "Energy consistency is the spread of chunk means",
+    "notes": "Energy consistency E is the population standard deviation of the chunk mean of r_f. It is in float amplitude units, so it depends on input gain and distance from the microphone. The three chunk means are made up."
+  },
+  {
+    "id": "s08-acoustic",
+    "label": "Measure 4 of 4: Acoustic variability",
+    "title": "Acoustic variability is the mean spread of the embedding",
+    "notes": "Each chunk gives a 500 by 768 embedding from the wav2vec 2.0 encoder. For each of the 768 dimensions the measure takes the population standard deviation over the 500 time steps, then averages the 768 values. It covers all 500 rows, including padding, and is not restricted to speech frames."
+  },
+  {
+    "id": "s09-kappa",
+    "title": "Cohen's kappa is agreement corrected for chance",
+    "notes": "Kappa measures how much two labellers agree after removing the agreement expected by pure chance. A kappa of 1 is perfect agreement and 0 is agreement no better than chance (Cohen 1960). The labels follow bands adapted from Landis and Koch 1977: 0.41 to 0.60 moderate, 0.61 to 0.80 substantial, and 0.81 to 1.00 almost perfect. The app's speech detector agreed with Silero VAD at 0.956 over all frames. On frames above near silence, kappa fell to 0.583, which is moderate. The formula is the standard definition from Cohen 1960, where p_o is the observed agreement and p_e is the agreement expected by chance."
+  },
+  {
+    "id": "s10-rules-e1-e5",
+    "label": "Pre-set decision rules: E1 to E5",
+    "title": "Rules were fixed before the full analysis: E1 to E5",
+    "notes": "The decision rules were fixed before the full corpus was analysed, and two were amended, both disclosed in the paper. E1: INT8 missed both fidelity rules, with a median row cosine of 0.924 and a V_c drift of 9.1 percent. E2: the gate met the kappa rule at 0.956, but on frames above near silence kappa is 0.583. E3: Silero agreed with the hand labels at 0.899, so it is a usable reference. E4: V_c does not track pitch variability, with a partial correlation of -0.10 against a rule of 0.3. E5: the gate is not gain-invariant, since the speech ratio changed by up to 0.058 against a rule of 0.01."
+  },
+  {
+    "id": "s11-rules-e6-e9",
+    "label": "Pre-set decision rules: E6 to E9",
+    "title": "Rules were fixed before the full analysis: E6 to E9",
+    "notes": "E6: the default gate settings scored a frame F1 of 0.982 against a best of 0.983 across 75 settings, and a pause F1 of 0.959 against 0.959, well within the 0.05 rule. E7: no Theory versus Practical difference was supported, with the largest absolute Cliff's delta 0.280 and the smallest Holm-corrected p 0.794. E8: NNAPI gave exactly 1.00 times, which suggests it fell back to the CPU, and the GPU delegate did not initialise within the 1,200 s timeout. E9: the app matched the Python port on all 61 chunks, with equal pause counts, a speech ratio difference of 0.000 and a median V_c difference of 0.0004."
+  }
+]
