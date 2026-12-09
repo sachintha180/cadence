@@ -1,0 +1,146 @@
+CADENCE POSTER CONTEXT (ICT Inspire 2026)
+All facts come from the camera-ready paper.
+
+INDEPENDENT REFERENCES
+An independent reference is a measure made by a different method. The app's
+numbers are compared against it. The paper uses four.
+
+1. Silero VAD
+   - VAD means voice activity detector.
+   - A pre-trained neural detector. It gives a speech probability for each
+     short frame of audio.
+   - Here it scores the same 512-sample frames (32 ms) as the app's gate.
+     A frame is speech when the score reaches 0.5.
+   - It is the reference for the app's speech activity ratio and pauses.
+   - The app itself uses a simple amplitude gate, which is a loudness
+     threshold. Silero is the trained detector it is checked against.
+   - Version 6.2.3.
+
+2. Praat pitch (F0) variability
+   - F0 is fundamental frequency, the pitch of the voice.
+   - Praat is a standard phonetics program. It finds F0 by autocorrelation
+     (6.1.38 via Parselmouth, 10 ms step, 75 to 500 Hz).
+   - Pitch variability of a chunk is the standard deviation of
+     12 x log2(F0 / 100 Hz) over voiced frames. Unit: semitones.
+   - It is undefined when a chunk has fewer than 20 voiced frames.
+   - It is the reference for the app's acoustic variability (V_c). The
+     question is whether V_c follows pitch variety.
+
+3. Hand labels
+   - The first author hand-labelled all speech in three 2-minute segments
+     (6 minutes). The segments were chosen before any result was seen.
+   - Labelling was done without seeing detector outputs.
+   - They check that Silero is usable. Silero vs hand labels: kappa 0.899
+     over 11,268 frames.
+   - Weakness: one annotator, no second check, no confidence interval.
+
+4. Original float32 model
+   - The PyTorch checkpoint, before conversion to INT8.
+   - It is the reference for how much the phone model drifts.
+   - Median row cosine 0.924 (rule: 0.99 or more). Median V_c drift 9.1%
+     (rule: below 5%). Both rules missed.
+
+THE APP'S FOUR MEASURES (stored per 10 s chunk)
+- Speech activity ratio: fraction of frames at or above the silence
+  threshold.
+- Pauses: runs of at least 8 silent frames (256 ms).
+- Energy consistency: standard deviation of chunk mean RMS energy. It
+  depends on input gain and distance. Not validated.
+- Acoustic variability (V_c): mean over 768 embedding dimensions of the
+  standard deviation over 500 time steps. An embedding-dispersion measure.
+  It tracks speech amount and loudness. It does not track pitch.
+
+KEY TERMS
+- wav2vec 2.0: self-supervised speech model. 94,371,712 parameters. The
+  checkpoint is facebook/wav2vec2-base-960h.
+- INT8: 8-bit integer weights. Model size 360.5 MiB to 91.87 MiB.
+- Cohen's kappa: agreement between two labellers, corrected for chance.
+  1 is perfect. 0 is chance.
+- Kappa bands (Landis and Koch, adapted): 0.41 to 0.60 moderate, 0.61 to
+  0.80 substantial, 0.81 to 1.00 almost perfect.
+- Partial Spearman correlation: rank correlation after removing the
+  effect of other variables. Here the others are speech ratio and loudness.
+- RTF (real-time factor): run time divided by audio length. 1.56 means a
+  60 min lesson takes about 94 min.
+- Delegate: a TensorFlow Lite option that hands the model to the GPU or to
+  NNAPI (Android's Neural Networks API).
+- IoU: overlap of two pauses divided by their combined span. 0.5 or more
+  counts as a match.
+- Cluster bootstrap: the 30 windows are resampled 1,000 times. Chunks of
+  one window stay together.
+
+FOUR NUMBERS TO KNOW COLD
+- 15.4 s to analyse one 10 s chunk on the phone CPU.
+- 1.56x real time. About 94 min for a 60 min lesson.
+- 0.79 GB peak memory.
+- Kappa 0.956 against Silero on all frames. 0.583 on frames above near
+  silence.
+
+WHY KAPPA 0.956 IS MISLEADING
+- 37.5% of frames had RMS below 0.0004 (near digital silence).
+- 92.0% of the frames Silero marked non-speech were near silence.
+- Zoom's default noise suppression gated quiet audio to near silence.
+- Any loudness threshold detects that silence.
+- Above near silence, kappa is 0.583 (moderate).
+
+DATA
+- 89 recordings of the first author's A-level Computer Science lessons.
+- 30 windows of 10 to 15 min, 6.14 h, 2,225 chunks (2,204 retained).
+- Device test: Samsung Galaxy A06, airplane mode, one 10 min window
+  (61 chunks), three CPU runs.
+
+F0 AND THE FOUR MEASURES (exact definitions)
+
+F0 (fundamental frequency)
+- The rate at which the vocal folds vibrate, in Hz. People hear it as pitch.
+- Only voiced sounds (vowels, m, n, z) have an F0. Silence and sounds like
+  s or f do not.
+- 100 Hz is the reference. 12 x log2(F0 / 100) converts F0 to semitones.
+  100 Hz is 0 semitones. 200 Hz is 12 semitones.
+
+Shared setup for measures 1 to 3 (no model, raw audio only)
+- Audio is 16 kHz mono PCM, split into frames of N = 512 samples (32 ms).
+- Frame energy r_f = RMS of the frame's samples.
+- P10 = the 10th percentile of the chunk's frame energies.
+- Silence threshold tau = max(0.001, 2.5 x P10).
+- A frame is speech when r_f >= tau.
+
+1. Speech activity ratio
+   The fraction of speech frames. Averaged over retained chunks, weighted
+   by true duration. Retained chunk = at least 8 s of real audio.
+2. Pauses
+   A pause is a run of at least 8 silent frames (256 ms) within one chunk,
+   edges included.
+3. Energy consistency (E)
+   The population standard deviation, across chunks, of the chunk mean of
+   r_f. Unit: float amplitude. It depends on input gain and distance. Not
+   validated.
+4. Acoustic variability (V_c) (needs the wav2vec 2.0 model)
+   e[t, d] is the embedding at time step t (500 steps of 20 ms) and
+   dimension d (768). V_c = mean over the 768 dimensions of the standard
+   deviation over the 500 time steps. It includes the padding row and
+   padded tail audio and is not limited to speech frames. Session value =
+   mean over retained chunks.
+
+Key difference
+- Measures 1 to 3 come from loudness of the raw audio. No model is needed.
+- Measure 4 comes from the model's output, which is why it costs 15.4 s per
+  chunk. Measures 1 to 3 together cost about 14 ms per chunk.
+- Result: V_c follows speech amount (0.879) and loudness (0.812). With
+  pitch variability, after controlling for both, it is -0.10.
+
+Worked example (invented numbers to show the arithmetic. Not paper data.)
+One 10 s chunk has 313 frames. The quietest 10% of frames have energy
+0.0002, so tau = max(0.001, 2.5 x 0.0002) = max(0.001, 0.0005) = 0.001.
+The floor sets the threshold. The paper found this on 96.2% of chunks.
+- Speech activity: 220 frames have r_f >= 0.001. Ratio = 220 / 313 = 0.70.
+- Pauses: the 93 silent frames fall in runs of 12, 5 and 76 frames. Only
+  12 and 76 reach 8 frames. Pause count = 2. The run of 5 is too short.
+- Energy consistency: three chunks have mean energy 0.020, 0.024, 0.016.
+  Mean 0.020. Population SD = sqrt((0 + 0.004^2 + 0.004^2) / 3) = 0.0033.
+- Acoustic variability: for each of 768 dimensions, take the SD over the
+  500 time steps, then average the 768 values. One number per chunk.
+- F0 reference: a teacher who stays between 110 and 115 Hz has a pitch
+  SD of about 0.3 semitones. A teacher who ranges from 90 to 180 Hz has
+  about 3 semitones. The paper asks whether V_c separates these two. It
+  does not, after controlling for speech amount and loudness.
